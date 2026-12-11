@@ -1,0 +1,69 @@
+<header class="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 shadow-sm backdrop-blur lg:px-8">
+                <div class="flex items-center gap-4">
+                    
+                    <div>
+                        {% with page_name=request.resolver_match.url_name %}
+                            {% if page_name == 'admin_acceuil' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Tableau de bord Admin</h1>
+                                <p class="text-sm text-slate-500">Vue d’ensemble et gestion des utilisateurs</p>
+                            {% elif page_name == 'admin_kyc' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Vérification KYC</h1>
+                                <p class="text-sm text-slate-500">Traitez les dossiers et confirmez l’identité des candidats</p>
+                            {% elif page_name == 'admin_profil' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Profil Admin</h1>
+                                <p class="text-sm text-slate-500">Mettez à jour vos informations et préférences</p>
+                            {% elif page_name == 'admin_rapport' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Rapports</h1>
+                                <p class="text-sm text-slate-500">Analyses et statistiques de l’activité</p>
+                            {% elif page_name == 'recruteur_acceuil' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Tableau de bord Recruteur</h1>
+                                <p class="text-sm text-slate-500">Suivez vos offres et vos candidats</p>
+                            {% elif page_name == 'recruteur_candidatures' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Candidats</h1>
+                                <p class="text-sm text-slate-500">Consultez et gérez vos candidatures reçues</p>
+                            {% elif page_name == 'recruteur_offres' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Offres</h1>
+                                <p class="text-sm text-slate-500">Publiez et modifiez vos annonces</p>
+                            {% elif page_name == 'recruteur_profil' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Profil Recruteur</h1>
+                                <p class="text-sm text-slate-500">Gérez votre compte et vos informations professionnelles</p>
+                            {% elif page_name == 'candidat_acceuil' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Tableau de bord Candidat</h1>
+                                <p class="text-sm text-slate-500">Découvrez des offres adaptées et suivez vos candidatures</p>
+                            {% elif page_name == 'candidat_offres' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Offres</h1>
+                                <p class="text-sm text-slate-500">Parcourez les opportunités disponibles</p>
+                            {% elif page_name == 'candidat_profil' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Profil Candidat</h1>
+                                <p class="text-sm text-slate-500">Mettez à jour vos informations et votre CV</p>
+                            {% elif page_name == 'candidat_kyc' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Vérification KYC</h1>
+                                <p class="text-sm text-slate-500">Complétez votre identité pour valider votre profil</p>
+                            {% elif page_name == 'candidat_candidatures' %}
+                                <h1 class="text-lg font-semibold text-slate-900">Mes candidatures</h1>
+                                <p class="text-sm text-slate-500">Suivez l’état de vos demandes envoyées</p>
+                            {% else %}
+                                <h1 class="text-lg font-semibold text-slate-900">Mon Profil</h1>
+                                <p class="text-sm text-slate-500">Gérez vos informations personnelles</p>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+                <div class="flex items-center  px-2 py-1.5 ">
+                    <button class="relative flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm transition hover:bg-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9" />
+                            <path d="M10.3 21a1.94 1.94 0 003.4 0" />
+                        </svg>
+                        <span class="absolute -top-0.5 right-0.5 h-2.5 w-2.5 rounded-full bg-[#F97316]"></span>
+                    </button>
+                    <div class="ml-2 flex items-center gap-2 border-l border-slate-200 pl-2">
+                        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#F97316] text-sm font-semibold text-white shadow-sm">
+                            {{ request.user.username|slice:":2"|upper }}
+                        </div>
+                        <div class="pr-1">
+                            <p class="text-sm font-medium text-slate-800">{{ request.user.get_full_name|default:request.user.email }}</p>
+                        </div>
+                    </div>
+                </div>
+            </header>

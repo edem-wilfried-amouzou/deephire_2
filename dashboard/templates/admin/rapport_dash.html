@@ -1,0 +1,82 @@
+{% extends "components/base.html" %}
+
+{% block title %}Rapports Admin{% endblock %}
+{% block header_title %}Rapports{% endblock %}
+{% block header_subtitle %}Synthèse simple{% endblock %}
+
+{% block content %}
+<div class="flex-1 p-4 lg:p-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-1 card bg-white border border-slate-200 shadow-sm">
+            <div class="card-body">
+                <h2 class="text-xl font-bold text-slate-800">Nouveau rapport</h2>
+                <form method="post" class="space-y-4 mt-4">
+                    {% csrf_token %}
+                    <div>
+                        <label for="type_rapport" class="block text-sm font-medium text-slate-600 mb-2">Type</label>
+                        <select id="type_rapport" name="type_rapport" class="select select-bordered w-full">
+                            <option value="GLOBAL">Global</option>
+                            <option value="INSCRIPTIONS">Inscriptions</option>
+                            <option value="CANDIDATURES">Candidatures</option>
+                            <option value="KYC">KYC</option>
+                            <option value="OFFRES">Offres</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="date_debut" class="block text-sm font-medium text-slate-600 mb-2">Date début</label>
+                        <input type="date" id="date_debut" name="date_debut" class="input input-bordered w-full" required>
+                    </div>
+                    <div>
+                        <label for="date_fin" class="block text-sm font-medium text-slate-600 mb-2">Date fin</label>
+                        <input type="date" id="date_fin" name="date_fin" class="input input-bordered w-full" required>
+                    </div>
+                    <button type="submit" class="btn bg-[#E8722A] text-white hover:bg-[#d05f1e] w-full">Générer</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 card bg-white border border-slate-200 shadow-sm">
+            <div class="card-body">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-slate-800">Rapports générés</h2>
+                    <a href="{% url 'dashboard:exporter_rapports_csv' %}" class="btn btn-sm btn-outline">Exporter CSV</a>
+                </div>
+
+                {% if rapports %}
+                <div class="overflow-x-auto">
+                    <table class="table table-sm w-full">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600"> 
+                                <th>Type</th>
+                                <th>Période</th>
+                                <th>Nombre</th>
+                                <th>Date</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rapport in rapports %}
+                            <tr>
+                                <td class="font-medium text-slate-700">{{ rapport.get_type_rapport_display }}</td>
+                                <td class="text-slate-500">{{ rapport.date_debut|date:"d/m/Y" }} - {{ rapport.date_fin|date:"d/m/Y" }}</td>
+                                <td class="text-slate-500">{{ rapport.nombre }}</td>
+                                <td class="text-slate-500">{{ rapport.date_generation|date:"d/m/Y H:i" }}</td>
+                                <td class="text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <a href="{% url 'dashboard:telecharger_rapport' rapport.id %}" class="btn btn-xs btn-ghost text-primary hover:text-white">PDF</a>
+                                        <a href="{% url 'dashboard:supprimer_rapport' rapport.id %}" class="btn btn-xs btn-ghost text-red-500" onclick="return confirm('Supprimer ce rapport ?');">Sup</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-slate-500 py-8 text-center">Aucun rapport généré pour le moment.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

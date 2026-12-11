@@ -1,0 +1,135 @@
+<form method="POST" action="{% url 'jobs:modifier_offre' offre.id %}" class="font-inter space-y-8 text-left bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+    {% csrf_token %}
+
+    <div class="border-b border-slate-100 pb-4">
+        <h2 class="text-xl font-bold text-slate-800">Détail & modification de l'offre</h2>
+        <p class="text-sm text-slate-500">Consultez les informations de l'offre et mettez à jour les champs nécessaires.</p>
+    </div>
+
+    <div class="space-y-6">
+        <div class="flex items-center space-x-2">
+            <span class="bg-slate-100 text-slate-600 font-bold w-8 h-8 flex items-center justify-center rounded-full text-sm">1</span>
+            <h4 class="text-lg font-semibold text-slate-800">Informations Générales</h4>
+        </div>
+
+        <div class="form-control w-full">
+            <label class="label font-medium text-gray-500 mb-2" for="id_title_edit_{{ offre.id }}">Titre du poste <span class="text-[#E8722A]">*</span></label>
+            <input type="text" id="id_title_edit_{{ offre.id }}" name="title" value="{{ offre.title }}"
+                   class="input text-black input-bordered w-full bg-slate-50 border-slate-200 focus:border-[#E8722A] focus:ring-1 focus:ring-[#E8722A] transition-all" required />
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_contract_type_edit_{{ offre.id }}">Type de contrat <span class="text-[#E8722A]">*</span></label>
+                <select id="id_contract_type_edit_{{ offre.id }}" name="contract_type" class="select select-bordered w-full text-black bg-slate-50 border-slate-200 focus:border-[#E8722A]" required>
+                    <option value="CDI" {% if offre.contract_type == 'CDI' %}selected{% endif %}>CDI</option>
+                    <option value="CDD" {% if offre.contract_type == 'CDD' %}selected{% endif %}>CDD</option>
+                    <option value="STAGE" {% if offre.contract_type == 'STAGE' %}selected{% endif %}>Stage</option>
+                    <option value="ALTERNANCE" {% if offre.contract_type == 'ALTERNANCE' %}selected{% endif %}>Alternance</option>
+                    <option value="FREELANCE" {% if offre.contract_type == 'FREELANCE' %}selected{% endif %}>Freelance</option>
+                </select>
+            </div>
+
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_location_edit_{{ offre.id }}">Localisation <span class="text-[#E8722A]">*</span></label>
+                <input type="text" id="id_location_edit_{{ offre.id }}" name="location" value="{{ offre.location }}"
+                       class="input input-bordered text-black w-full bg-slate-50 border-slate-200 focus:border-[#E8722A]" required />
+            </div>
+
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_salary_edit_{{ offre.id }}">Rémunération / Salaire</label>
+                <input type="text" id="id_salary_edit_{{ offre.id }}" name="salary" value="{{ offre.salary|default_if_none:'' }}"
+                       class="input input-bordered text-black w-full bg-slate-50 border-slate-200 focus:border-[#E8722A]" />
+            </div>
+
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_application_deadline_edit_{{ offre.id }}">Date limite de candidature <span class="text-[#E8722A]">*</span></label>
+                <input type="date" id="id_application_deadline_edit_{{ offre.id }}" name="application_deadline" value="{{ offre.application_deadline|date:'Y-m-d' }}"
+                       class="input input-bordered text-black w-full bg-slate-50 border-slate-200 focus:border-[#E8722A]" required />
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <div class="flex items-center space-x-2">
+            <span class="bg-slate-100 text-slate-600 font-bold w-8 h-8 flex items-center justify-center rounded-full text-sm">2</span>
+            <h4 class="text-lg font-semibold text-slate-800">Profil & Compétences</h4>
+        </div>
+
+        <div class="form-control w-full">
+            <label class="label font-medium text-gray-500 mb-2" for="id_description_edit_{{ offre.id }}">Description du poste <span class="text-[#E8722A]">*</span></label>
+            <textarea id="id_description_edit_{{ offre.id }}" name="description" rows="4"
+                      class="textarea text-black textarea-bordered w-full bg-slate-50 border-slate-200 focus:border-[#E8722A]" required>{{ offre.description }}</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_experience_level_edit_{{ offre.id }}">Niveau d'expérience requis <span class="text-[#E8722A]">*</span></label>
+                <select id="id_experience_level_edit_{{ offre.id }}" name="experience_level" class="select select-bordered w-full text-black bg-slate-50 border-slate-200 focus:border-[#E8722A]" required>
+                    <option value="JUNIOR" {% if offre.experience_level == 'JUNIOR' %}selected{% endif %}>Junior (0 - 2 ans)</option>
+                    <option value="INTERMEDIAIRE" {% if offre.experience_level == 'INTERMEDIAIRE' %}selected{% endif %}>Intermédiaire (2 - 5 ans)</option>
+                    <option value="SENIOR" {% if offre.experience_level == 'SENIOR' %}selected{% endif %}>Senior (5 - 10 ans)</option>
+                    <option value="EXPERT" {% if offre.experience_level == 'EXPERT' %}selected{% endif %}>Expert (10 ans et plus)</option>
+                </select>
+            </div>
+
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_required_skills_edit_{{ offre.id }}">Compétences clés <span class="text-[#E8722A]">*</span></label>
+                <input type="text" id="id_required_skills_edit_{{ offre.id }}" name="required_skills" value="{{ offre.required_skills|join:', ' }}"
+                       class="input input-bordered text-black w-full bg-slate-50 border-slate-200 focus:border-[#E8722A]" required />
+                <span class="label-text-alt text-slate-400 mt-1">Séparez les compétences par des virgules.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-4">
+        <div class="flex items-center space-x-2">
+            <span class="bg-slate-100 text-slate-600 font-bold w-8 h-8 flex items-center justify-center rounded-full text-sm">3</span>
+            <h4 class="text-lg font-semibold text-slate-800">Configuration IA</h4>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="form-control w-full">
+                    <label class="label text-gray-500 mb-2 font-medium text-xs uppercase tracking-wider">Mode de sélection</label>
+                    <select name="selection_mode" class="select text-black select-bordered w-full bg-white border-slate-200 focus:border-[#E8722A]">
+                        <option value="IA" {% if offre.selection_mode == 'IA' %}selected{% endif %}>Analyse IA</option>
+                        <option value="MANUEL" {% if offre.selection_mode == 'MANUEL' %}selected{% endif %}>Manuel</option>
+                    </select>
+                </div>
+                <div class="form-control w-full">
+                    <label class="label text-gray-500 mb-2 font-medium text-xs uppercase tracking-wider">Seuil de score (%)</label>
+                    <input type="number" name="preselection_score" value="{{ offre.preselection_score }}" min="0" max="100" class="input text-black w-full bg-white border-slate-200 focus:border-[#E8722A]" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="form-control w-full">
+                    <label class="label text-gray-500 mb-2 font-medium text-xs uppercase tracking-wider">Statut</label>
+                    <select name="status" class="select text-black select-bordered w-full bg-white border-slate-200 focus:border-[#E8722A]">
+                        <option value="BROUILLON" {% if offre.status == 'BROUILLON' %}selected{% endif %}>Brouillon</option>
+                        <option value="PUBLIE" {% if offre.status == 'PUBLIE' %}selected{% endif %}>Publiée</option>
+                        <option value="SUSPENDUE" {% if offre.status == 'SUSPENDUE' %}selected{% endif %}>Suspendue</option>
+                        <option value="CLOTURE" {% if offre.status == 'CLOTURE' %}selected{% endif %}>Clôturée</option>
+                        <option value="EXPIRE" {% if offre.status == 'EXPIRE' %}selected{% endif %}>Expirée</option>
+                        <option value="ARCHIVE" {% if offre.status == 'ARCHIVE' %}selected{% endif %}>Archivée</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between py-2 border-t border-slate-200 mt-2">
+                    <span class="text-sm font-medium text-slate-700">Vérification identité (KYC)</span>
+                    <input type="checkbox" name="kyc_required" class="toggle bg-slate-600 border-[#1A2E48] checked:bg-[#1A2E48] checked:border-[#1A2E48] checked:[--tglbg:#E8722A]" value="True" {% if offre.kyc_required %}checked{% endif %} />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-4 pt-4">
+        <button type="submit" class="btn bg-[#E8722A] hover:bg-[#d05f1e] text-white border-none flex-1 shadow-lg shadow-orange-100 transition-all">
+            Enregistrer les modifications
+        </button>
+        <button type="button" onclick="document.getElementById('detail_offer_modal_{{ offre.id }}').close()" class="btn btn-ghost border border-slate-200 text-slate-500 flex-1 hover:bg-slate-100 hover:text-slate-700 transition-all">
+            Fermer
+        </button>
+    </div>
+</form>

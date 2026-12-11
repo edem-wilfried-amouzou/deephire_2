@@ -1,0 +1,412 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+{% block title %}Mon Profil — DeepHire{% endblock %}
+{% block header_title %}Mon Profil{% endblock %}
+{% block header_subtitle %}Gérez vos informations et votre CV{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-inline {
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 0.5rem;
+        padding: 0.35rem 0.5rem;
+        width: 100%;
+        transition: border-color 0.15s, background-color 0.15s;
+    }
+    .edit-inline:hover {
+        background-color: rgba(30, 58, 95, 0.05);
+    }
+    .edit-inline:focus {
+        outline: none;
+        background-color: #fff;
+        border-color: #1E3A5F;
+        box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+    }
+    .field-row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flex-1 p-4 lg:p-8 mx-auto text-black w-full pb-28">
+
+    <!-- ===================== Toasts (Notifications) ===================== -->
+    <div id="toast-container" class="toast toast-top toast-end z-50"></div>
+
+    <!-- ===================== Formulaire principal ===================== -->
+    <form method="post" enctype="multipart/form-data" id="profil-form">
+        {% csrf_token %}
+        <input type="hidden" name="competences_json" id="input-competences" value="{{ competences_json|default:'[]' }}">
+        <input type="hidden" name="experiences_json" id="input-experiences" value="{{ experiences_json|default:'[]' }}">
+        <input type="hidden" name="formations_json" id="input-formations" value="{{ formations_json|default:'[]' }}">
+        <input type="hidden" name="langues_json" id="input-langues" value="{{ langues_json|default:'[]' }}">
+
+        <!-- ===================== En-tête : Photo + Identité ===================== -->
+        <div class="card bg-white shadow-md border border-gray-200 rounded-2xl mb-6 overflow-hidden">
+            <div class="h-24 bg-[#0F172A]"></div>
+            <div class="card-body pt-0">
+                <div class="flex flex-col md:flex-row md:items-end gap-4 -mt-12">
+                    <!-- Photo avec overlay -->
+                    <div class="relative group shrink-0 w-40 h-40">
+                        <div class="avatar w-full h-full">
+                            <div class="w-40 h-40 rounded-full shadow-xl ring-4 ring-[#0F172A] shadow-lg bg-gray-100">
+                                {% if profil_candidat.photo %}
+                                <img id="photo-preview" src="{{ profil_candidat.photo.url }}" alt="Photo de profil" class="w-full h-full object-cover rounded-full" />
+                                {% else %}
+                                <img id="photo-preview" src="" alt="" class="w-full h-full object-cover rounded-full hidden" />
+                                <div id="photo-placeholder" class="w-full h-full flex items-center justify-center text-primary text-3xl font-bold rounded-full bg-primary/10">
+                                    {{ request.user.email|slice:":2"|upper }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <!-- Overlay au survol -->
+                        <div class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center w-40 h-40 gap-2">
+                            <label class="w-9 h-9 rounded-full bg-white/90 text-primary flex items-center justify-center cursor-pointer hover:bg-white transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <input id="photo-input" type="file" name="photo" accept="image/*" class="hidden" />
+                            </label>
+                            {% if profil_candidat.photo %}
+                            <button type="button" class="w-9 h-9 rounded-full bg-white/90 text-error flex items-center justify-center cursor-pointer hover:bg-white transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Nom, Prénom et pourcentage de complétion -->
+                    <div class="flex-1 flex flex-row md:items-center md:justify-between gap-3">
+                        <div class="grid grid-1 gap-2 text-[#EA580C] items-baseline flex-wrap">
+                            <input class="edit-inline text-2xl font-bold" name="prenom" value="{{ profil_candidat.prenom|default:'' }}" placeholder="Prénom" />
+                            <input class="edit-inline text-2xl font-bold" name="nom" value="{{ profil_candidat.nom|default:'' }}" placeholder="Nom" />
+                        </div>
+                        <div class="flex items-center gap-3 shrink-4">
+                            {% if profil_completion|default:0 >= 75 %}
+                                <div class="radial-progress text-green-600" style="--value:{{ profil_completion|default:0 }}; --size: 6rem; --thickness: 6px;" role="progressbar">
+                                    <span class="text-md font-semibold text-green-700">{{ profil_completion|default:0 }}%</span>
+                                </div>
+                            {% elif profil_completion|default:0 >= 50 %}
+                                <div class="radial-progress text-amber-600" style="--value:{{ profil_completion|default:0 }}; --size: 6rem; --thickness: 6px;" role="progressbar">
+                                    <span class="text-md font-semibold text-amber-700">{{ profil_completion|default:0 }}%</span>
+                                </div>
+                            {% else %}
+                                <div class="radial-progress text-red-600" style="--value:{{ profil_completion|default:0 }}; --size: 6rem; --thickness: 6px;" role="progressbar">
+                                    <span class="text-md font-semibold text-red-700">{{ profil_completion|default:0 }}%</span>
+                                </div>
+                            {% endif %}
+                            <span class="text-sm text-[#0F172A]">Profil complété</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== Coordonnées et À propos ===================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Coordonnées -->
+            <div class="card bg-white shadow-sm border border-gray-200 rounded-2xl">
+                <div class="card-body">
+                    <h3 class="card-title text-[#0F172A] text-xl uppercase mb-1">Coordonnées</h3>
+                    <div class="space-y-3 text-gray-900">
+                        <div class="field-row">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <input class="edit-inline flex-1" name="localisation" value="{{ profil_candidat.localisation|default:'' }}" placeholder="Localisation" />
+                        </div>
+                        <div class="field-row">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                            <input class="edit-inline flex-1" name="telephone" value="{{ profil_candidat.telephone|default:'' }}" placeholder="Téléphone" />
+                        </div>
+                        <div class="field-row opacity-60">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            <span class="flex-1 text-sm py-2 px-2 truncate">{{ request.user.email }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- À propos -->
+            <div class="card bg-white shadow-sm border border-gray-200 rounded-2xl">
+                <div class="card-body">
+                    <h3 class="card-title text-[#0F172A] text-xl uppercase mb-1">À propos de moi</h3>
+                    <textarea class="edit-inline w-full resize-none" name="bio" rows="4" placeholder="Quelques lignes sur votre profil...">{{ profil_candidat.bio|default:'' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== Compétences ===================== -->
+        <div class="card bg-white shadow-sm border border-gray-200 rounded-2xl mt-6">
+            <div class="card-body">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="card-title text-[#0F172A] text-xl uppercase">Compétences</h3>
+                    <button type="button" class="btn btn-circle btn-sm btn-ghost text-accent" onclick="openModal('modal-ajouter-competence')">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="liste-competences" class="flex flex-wrap gap-2">
+                    {% for comp in profil_candidat.competences %}
+                    <div class="card bg-primary/10 h- text-primary border-primary/20 hover:bg-primary/20 cursor-pointer transition flex items-center flex-col gap-4">
+                        <div class="card-body flex flex-col items-center gap-2">
+                        <h4 class="card-title">{{ comp }}</h4>
+                        <div>
+                        <button type="button" class="text-xs hover:text-error" onclick="openModal('modal-modifier-competence-{{ forloop.counter0 }}')">Modifier</button>
+                        <button type="button" class="text-xs hover:text-error" onclick="openModal('modal-supprimer-competence-{{ forloop.counter0 }}')">Supprimer</button>
+                        </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p class="text-gray-400 text-sm text-center py-4 {% if profil_candidat.competences %}hidden{% endif %}">
+                    Aucune compétence ajoutée.
+                </p>
+            </div>
+        </div>
+
+        <!-- ===================== Langues et niveau d'expérience ===================== -->
+        <div class=" grid grid-cols-2 gap-4 border-gray-200 mt-6">
+
+            <!--  Niveau d'expérience -->
+            <div class="card bg-white shadow-sm border border-gray-200 rounded-r-2xl">
+                <div class="card-body border-t border-gray-200">
+                    <h3 class=" card-title text-[#0F172A] text-xl uppercase">Niveau d'expérience</h3>
+
+                    <div class="flex items-center flex-row justify-center gap-2 mt-5">
+
+                        {% if profil_candidat.niveau_experience %}
+                        <p class="text-primary font-bold text-xl">{{ profil_candidat.niveau_experience }}</p>
+                        <select name="niveau_experience" id="niveau_experience" class="select  bg-white select-bordered border-primary w-full max-w-xs">
+                            <option value="">Modifier le niveau d'expérience</option>
+                            <option value="Débutant">Débutant</option>
+                            <option value="Intermédiaire">Intermédiaire</option>
+                            <option value="Avancé">Avancé</option>
+                            <option value="Expert">Expert</option>
+                        </select>
+                        {% else %}
+                        <p class="text-gray-600">Non précisé. Veuillez préciser.</p>
+                        <select name="niveau_experience" id="niveau_experience" class="select bg-white select-bordered w-full max-w-xs">
+                            <option value="">Sélectionnez votre niveau d'expérience</option>
+                            <option value="Débutant">Débutant</option>
+                            <option value="Intermédiaire">Intermédiaire</option>
+                            <option value="Avancé">Avancé</option>
+                            <option value="Expert">Expert</option>
+                        </select>
+                        {% endif %}
+                         
+                        
+
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Langues -->
+            <div class="card bg-white shadow-sm border border-gray-200 rounded-l-2xl">
+                <div class="card-body">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="card-title text-[#0F172A] text-xl uppercase">Langues</h3>
+                        <button type="button" class="btn btn-circle btn-sm btn-ghost text-accent" onclick="openModal('modal-ajouter-langue')">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="liste-langues" class="flex flex-wrap gap-2">
+                        {% for l in profil_candidat.langues %}
+                        <div class="badge badge-lg bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 cursor-pointer transition flex items-center gap-1">
+                            {{ l.nom }}{% if l.niveau %} ({{ l.niveau }}){% endif %}
+                            <button type="button" class="text-xs hover:text-error" onclick="openModal('modal-modifier-langue-{{ forloop.counter0 }}')">Modifier</button>
+                            <button type="button" class="text-xs hover:text-error" onclick="openModal('modal-supprimer-langue-{{ forloop.counter0 }}')">Supprimer</button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <p class="text-gray-400 text-sm text-center py-4 {% if profil_candidat.langues %}hidden{% endif %}">
+                        Aucune langue ajoutée.
+                    </p>
+                </div>
+            </div>
+        
+        </div>
+
+        <!-- ===================== Expérience professionnelle ===================== -->
+        <div class="card bg-white shadow-sm border border-gray-200 rounded-2xl mt-6">
+            <div class="card-body">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="card-title text-[#0F172A] text-xl uppercase">Expérience professionnelle</h3>
+                    <button type="button" class="btn btn-sm btn-outline gap-1" style="color: #EA580C; border-color: #EA580C;" onclick="openModal('modal-ajouter-experience')">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Ajouter
+                    </button>
+                </div>
+                <div id="liste-experiences" class="space-y-3">
+                    {% for exp in profil_candidat.experiences %}
+                    <div class="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-semibold text-primary">{{ exp.poste|default:"Poste non précisé" }}{% if exp.entreprise %} — {{ exp.entreprise }}{% endif %}</p>
+                                <p class="text-xs text-gray-500">{{ exp.debut }}{% if exp.fin %} → {{ exp.fin }}{% endif %}</p>
+                                {% if exp.description %}
+                                <p class="text-sm text-gray-600 mt-1">{{ exp.description }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline btn-primary" onclick="openModal('modal-modifier-experience-{{ forloop.counter0 }}')">
+                                    Modifier
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline btn-error" onclick="openModal('modal-supprimer-experience-{{ forloop.counter0 }}')">
+                                    Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p class="text-gray-400 text-sm text-center py-4 {% if profil_candidat.experiences %}hidden{% endif %}">
+                    Aucune expérience ajoutée.
+                </p>
+            </div>
+        </div>
+
+        <!-- ===================== Formation ===================== -->
+        <div class="card bg-white shadow-sm border border-gray-200 rounded-2xl mt-6">
+            <div class="card-body">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="card-title text-[#0F172A] text-xl uppercase">Formation</h3>
+                    <button type="button" class="btn btn-sm btn-outline gap-1" style="color: #EA580C; border-color: #EA580C;" onclick="openModal('modal-ajouter-formation')">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Ajouter
+                    </button>
+                </div>
+                <div id="liste-formations" class="space-y-3">
+                    {% for f in profil_candidat.formations %}
+                    <div class="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-semibold text-primary">{{ f.poste|default:"Diplôme non précisé" }}{% if f.entreprise or f.etablissement %} — {{ f.entreprise|default:f.etablissement }}{% endif %}</p>
+                                <p class="text-xs text-gray-500">{{ f.debut }}{% if f.fin %} → {{ f.fin }}{% elif f.annee %} → {{ f.annee }}{% endif %}</p>
+                                {% if f.description %}
+                                <p class="text-sm text-gray-600 mt-1">{{ f.description }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline btn-primary" onclick="openModal('modal-modifier-formation-{{ forloop.counter0 }}')">
+                                    Modifier
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline btn-error" onclick="openModal('modal-supprimer-formation-{{ forloop.counter0 }}')">
+                                    Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p class="text-gray-400 text-sm text-center py-4 {% if profil_candidat.formations %}hidden{% endif %}">
+                    Aucune formation ajoutée.
+                </p>
+            </div>
+        </div>
+
+        <!-- ===================== CV ===================== -->
+        <div class="card bg-white shadow-sm border border-gray-200 rounded-2xl mt-6">
+            <div class="card-body">
+                <h3 class="card-title text-[#0F172A] text-xl uppercase mb-1">CV</h3>
+                <p class="text-gray-500 mb-3 text-sm">Téléchargez votre CV (PDF ou Word) : vos informations seront extraites automatiquement.</p>
+
+                <!-- Zone d'affichage du CV existant -->
+                <div id="cv-existing" class="flex items-center justify-between gap-2 p-4 bg-gray-100 rounded-xl border border-[#0F172A] {% if not profil_candidat.cv %}hidden{% endif %}">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-900" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p id="cv-existing-name" class="font-medium text-gray-9 truncate">{{ cv_filename }}</p>
+                            <p class="text-xs text-gray-500">CV actuel</p>
+                        </div>
+                    </div>
+                    <!-- Bouton Supprimer -->
+                    <button
+                        type="button"
+                        id="btn-supprimer-cv"
+                        class="btn btn-sm btn-outline btn-error shrink-0"
+                        onclick="supprimerCV()"
+                    >
+                        Supprimer
+                    </button>
+                </div>
+
+                <!-- Zone de téléversement du CV -->
+                <div id="cv-upload-zone" class="{% if profil_candidat.cv %}hidden{% endif %}">
+                    <label for="cv-input" class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-300 hover:border-accent hover:bg-accent/5 rounded-xl py-8 cursor-pointer transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                        </svg>
+                        <span class="text-sm text-gray-600"><span class="text-accent font-semibold">Cliquez pour téléverser</span> votre CV (PDF, DOC, DOCX)</span>
+                        <input id="cv-input" type="file" name="cv" accept=".pdf,.doc,.docx" class="hidden" />
+                    </label>
+                    <p id="cv-filename" class="text-sm text-primary font-medium mt-2"></p>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- ===================== Barre flottante "Enregistrer" ===================== -->
+    <div class="fixed left-0 right-0 bottom-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 pb-4">
+            <div class="bg-white border border-gray-200 shadow-2xl rounded-2xl p-4 flex items-center justify-between gap-4">
+                <p class="text-sm text-gray-600">Avez-vous des modifications non enregistrées ?</p>
+                <button type="submit" form="profil-form" class="btn btn-primary btn-sm px-6">
+                    Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== Modales pour Compétences ===================== -->
+{% include "candidat/partials/modals_comp.html" %}
+<!-- ===================== Modales pour Langues ===================== -->
+{% include "candidat/partials/modals_lan.html" %}
+<!-- ===================== Modales pour Expériences ===================== -->
+{% include "candidat/partials/modals_exp.html" %}
+<!-- ===================== Modales pour Formations ===================== -->
+{% include "candidat/partials/modals_form.html" %}
+
+
+<!-- ===================== Scripts ===================== -->
+<script>
+    window.DEEPHIRE_URLS = {
+        cvSupprimer: "{% url 'dashboard:cv_supprimer' %}",
+    };
+</script>
+<script src="{% static 'js/profil_dash.js' %}"></script>
+
+<!-- Affichage des messages Django (toasts) -->
+{% if messages %}
+<script>
+    {% for message in messages %}
+    showToast("{{ message|escapejs }}", "{{ message.tags }}");
+    {% endfor %}
+</script>
+{% endif %}
+{% endblock %}

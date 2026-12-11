@@ -1,0 +1,135 @@
+<form method="POST" action="{% url 'jobs:create_offer' %}" class="font-inter space-y-8 text-left bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+    {% csrf_token %}
+
+    <!-- ENTÊTE -->
+    <div class="border-b border-slate-100 pb-4">
+        <h2 class="text-xl font-bold text-slate-800">Création de nouvelle offre</h2>
+        <p class="text-sm text-slate-500">Remplissez les détails pour attirer les meilleurs talents.</p>
+    </div>
+
+    <!-- SECTION 1 : INFORMATIONS GÉNÉRALES -->
+    <div class="space-y-6">
+        <div class="flex items-center space-x-2">
+            <span class="bg-slate-100 text-slate-600 font-bold w-8 h-8 flex items-center justify-center rounded-full text-sm">1</span>
+            <h4 class="text-lg font-semibold text-slate-800">Informations Générales</h4>
+        </div>
+
+        <div class="form-control w-full">
+            <label class="label font-medium text-gray-500 mb-2" for="id_title">Titre du poste <span class="text-[#E8722A]">*</span></label>
+            <input type="text" id="id_title" name="title" placeholder="Ex: Développeur Django" 
+                   class="input text-black input-bordered w-full bg-slate-50 border-slate-200 focus:border-[#E8722A] focus:ring-1 focus:ring-[#E8722A] transition-all" required />
+        </div>
+
+        <!-- Grille à 4 éléments parfaitement alignés -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_contract_type">Type de contrat <span class="text-[#E8722A]">*</span></label>
+                <select id="id_contract_type" name="contract_type" class="select select-bordered w-full text-black bg-slate-50 border-slate-200 focus:border-[#E8722A]" required>
+                    <option value="" disabled selected>Sélectionnez...</option>
+                    <option value="CDI">CDI</option>
+                    <option value="CDD">CDD</option>
+                    <option value="Freelance">Freelance</option>
+                    <option value="Stage">Stage</option>
+                </select>
+            </div>
+            
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_location">Localisation <span class="text-[#E8722A]">*</span></label>
+                <input type="text" id="id_location" name="location" placeholder="Ex: Lomé, Togo" 
+                       class="input input-bordered text-black w-full bg-slate-50 border-slate-200 focus:border-[#E8722A]" required />
+            </div>
+
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_salary">Rémunération / Salaire</label>
+                <input type="text" id="id_salary" name="salary" placeholder="Ex: 400 000 FCFA - 600 000 FCFA" 
+                       class="input input-bordered text-black w-full bg-slate-50 border-slate-200 focus:border-[#E8722A]" />
+            </div>
+
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_application_deadline">Date limite de candidature <span class="text-[#E8722A]">*</span></label>
+                <input type="date" id="id_application_deadline" name="application_deadline" 
+                       class="input input-bordered text-black w-full bg-slate-50 border-slate-200 focus:border-[#E8722A]" required />
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2 : PROFIL -->
+    <div class="space-y-6">
+        <div class="flex items-center space-x-2">
+            <span class="bg-slate-100 text-slate-600 font-bold w-8 h-8 flex items-center justify-center rounded-full text-sm">2</span>
+            <h4 class="text-lg font-semibold text-slate-800">Profil & Compétences</h4>
+        </div>
+        
+        <div class="form-control w-full">
+            <label class="label font-medium text-gray-500 mb-2" for="id_description">Description du poste <span class="text-[#E8722A]">*</span></label>
+            <textarea id="id_description" name="description" rows="4" placeholder="Détaillez les missions..." 
+                      class="textarea text-black textarea-bordered w-full bg-slate-50 border-slate-200 focus:border-[#E8722A]" required></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_experience_level">Niveau d'expérience requis <span class="text-[#E8722A]">*</span></label>
+                <select id="id_experience_level" name="experience_level" class="select select-bordered w-full text-black bg-slate-50 border-slate-200 focus:border-[#E8722A]" required>
+                    <option value="" disabled selected>Sélectionnez l'expérience...</option>
+                    <option value="JUNIOR">Junior (0 - 2 ans)</option>
+                    <option value="INTERMEDIAIRE">Intermédiaire (2 - 5 ans)</option>
+                    <option value="SENIOR">Senior (5 - 10 ans)</option>
+                    <option value="EXPERT">Expert (10 ans et plus)</option>
+                </select>
+            </div>
+
+            <div class="form-control w-full">
+                <label class="label text-gray-500 mb-2 font-medium" for="id_required_skills">Compétences clés <span class="text-[#E8722A]">*</span></label>
+                <input type="text" id="id_required_skills" name="required_skills" placeholder="Ex: Python, Django, Tailwind, Git" 
+                       class="input input-bordered text-black w-full bg-slate-50 border-slate-200 focus:border-[#E8722A]" required />
+                <span class="label-text-alt text-slate-400 mt-1">Séparez les compétences par des virgules.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 3 : CONFIGURATION IA -->
+    <div class="space-y-4">
+        <div class="flex items-center space-x-2">
+            <span class="bg-slate-100 text-slate-600 font-bold w-8 h-8 flex items-center justify-center rounded-full text-sm">3</span>
+            <h4 class="text-lg font-semibold text-slate-800">Configuration IA</h4>
+        </div>
+        
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="form-control w-full">
+                    <label class="label text-gray-500 mb-2 font-medium text-xs uppercase tracking-wider">Mode de sélection</label>
+                    <select name="selection_mode" class="select text-black select-bordered w-full bg-white border-slate-200 focus:border-[#E8722A]">
+                        <option value="IA">Analyse IA</option>
+                        <option value="MANUEL">Manuel</option>
+                    </select>
+                </div>
+                <div class="form-control w-full">
+                    <label class="label text-gray-500 mb-2 font-medium text-xs uppercase tracking-wider">Seuil de score (%)</label>
+                    <input type="number" name="preselection_score" value="70" min="0" max="100" class="input text-black w-full bg-white border-slate-200 focus:border-[#E8722A]" />
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between py-2 border-t border-slate-200 mt-2">
+                <span class="text-sm font-medium text-slate-700">Vérification identité (KYC)</span>
+                <!-- Correction du double ## ici -->
+                <input type="checkbox" name="kyc_required" class="toggle bg-slate-600 border-[#1A2E48] checked:bg-[#1A2E48] checked:border-[#1A2E48] checked:[--tglbg:#E8722A]" value="True" checked />
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="flex flex-col sm:flex-row gap-4 pt-4">
+        <div>
+            <select name="statut" class="select select-bordered w-full text-black bg-slate-50 border-slate-200 focus:border-[#E8722A]" required>             
+                <option value="PUBLIER" selected>Publier</option>             
+                <option value="BOUILLON">Enregistrer comme brouillon</option>             
+            </select> 
+        </div>
+        <button type="submit" class="btn bg-[#E8722A] hover:bg-[#d05f1e] text-white border-none flex-1 shadow-lg shadow-orange-100 transition-all">
+            Créer l'offre
+        </button>
+        <button type="button" onclick="create_offer_modal.close()" class="btn btn-ghost border border-slate-200 text-slate-500 flex-1 hover:bg-slate-100 hover:text-slate-700 transition-all">
+            Annuler
+        </button>
+    </div>
+</form>

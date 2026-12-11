@@ -1,0 +1,289 @@
+{% extends "components/base.html" %}
+
+{% block title %}Tableau de bord Candidat{% endblock %}
+{% block header_title %}Tableau de bord{% endblock %}
+{% block header_subtitle %}Bienvenue, {{ request.user.get_full_name|default:request.user.email }}{% endblock %}
+
+{% block content %}
+    <div class="flex-1 p-4 lg:p-8">
+        {% if dossier_kyc.statut == 'VALIDE' %}
+        <!-- KYC validé -->
+        <div class="card bg-white shadow-sm border border-gray-200">
+            <div class="card-body text-center py-12">
+                <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-primary mb-2">Vérification KYC validée !</h2>
+                <p class="text-gray-500 mb-6">Votre identité a été vérifiée avec succès. Vous avez maintenant accès à toutes les fonctionnalités de DeepHire.</p>
+                <div class="flex justify-center gap-4">
+                    <a href="{% url 'dashboard:candidat_offres' %}" class="btn bg-primary text-white hover:bg-primary/90">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        Explorer les offres
+                    </a>
+                    <a href="{% url 'dashboard:candidat_profil' %}" class="btn btn-outline border-primary text-primary hover:bg-primary/10">
+                        Compléter mon profil
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% elif dossier_kyc.statut == 'REFUSE' %}
+        <!-- KYC refusé -->
+        <div class="card bg-white shadow-sm border border-gray-200">
+            <div class="card-body text-center py-12">
+                <div class="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-primary mb-2">Vérification KYC refusée</h2>
+                <p class="text-gray-500 mb-4">Votre demande de vérification a été refusée.</p>
+                {% if dossier_kyc.motif_refus %}
+                <div class="bg-red-50 p-4 rounded-lg border border-red-200 mb-6">
+                    <p class="text-red-700"><strong>Motif:</strong> {{ dossier_kyc.motif_refus }}</p>
+                </div>
+                {% endif %}
+                <form method="post" action="{% url 'kyc:ressayer' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn bg-primary text-white hover:bg-primary/90">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Réessayer
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- KYC en attente ou non soumis -->
+        {% elif  dossier_kyc.statut == 'EN_ATTENTE' %}
+        <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 mb-6">
+            <p class="text-yellow-800 font-medium">Votre dossier a été soumis le {{ dossier_kyc.date_soumission|date:"d/m/Y" }} et est en cours de vérification par notre équipe.</p>
+        </div>
+        
+        {% endif %}
+        <div class="card bg-white shadow-sm border border-gray-200 mb-6">
+            <div class="card-body">
+                <h2 class="card-title text-primary mb-2">Vérification d'identité (KYC)</h2>
+                <p class="text-gray-500 mb-4">
+                    Pour finaliser votre inscription et accéder à toutes les fonctionnalités de DeepHire,
+                    veuillez soumettre les documents suivants pour vérification.
+                </p>
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-6">
+                    <div class="flex items-start gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.562 0 2.502-1.557 1.837-3.074a14.114 14.114 0 00-5.485-4.472c.68-.342 1.321-.784 1.837-1.42a14.114 14.114 0 00-5.485-4.472A14.108 14.108 0 003.074 16.938L3 17a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-2" />
+                        </svg>
+                        <div>
+                            <h3 class="font-semibold text-blue-800">Pourquoi une vérification KYC ?</h3>
+                            <p class="text-blue-700 text-sm mt-1">
+                                La vérification KYC (Know Your Customer) nous permet de confirmer votre identité et d'assurer la sécurité de notre plateforme.
+                                Vos données sont traitées en toute confidentialité conformément au RGPD.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire KYC -->
+        <form id="kyc-form" method="post" action="{% url 'kyc:soumettre' %}" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            <div class="card bg-white shadow-sm border border-gray-200">
+                <div class="card-body">
+                    <h3 class="card-title text-primary mb-4">Documents à fournir</h3>
+                    <p class="text-gray-500 mb-6">Veuillez télécharger les documents suivants. Tous les fichiers doivent être clairs et lisibles.</p>
+
+                    <!-- Pièce d'identité (recto) -->
+                    <div class="mb-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                            </svg>
+                            <h4 class="font-medium text-primary">Pièce d'identité (recto)</h4>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-3">
+                            Téléchargez une photo ou un scan de votre pièce d'identité (CNI, passeport, permis de conduire).
+                            Le document doit être valide et lisible.
+                        </p>
+                        <label data-upload-box class="relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors">
+                            <input type="file" name="piece_recto" accept="image/*,.pdf" class="sr-only" />
+                            {% if dossier_kyc.piece_recto %}
+                            <div data-upload-placeholder class="flex items-center gap-2 text-green-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>Document déjà envoyé</span>
+                            </div>
+                            {% else %}
+                            <div data-upload-placeholder class="flex flex-col items-center gap-2 text-gray-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                                </svg>
+                                <p>Glissez-déposez ou cliquez pour télécharger</p>
+                            </div>
+                            {% endif %}
+                            <div data-upload-selected class="hidden px-4 text-center">
+                                <span class="block text-sm font-medium text-primary">Fichier sélectionné</span>
+                                <span data-upload-name class="block text-xs text-gray-600 mt-1 break-all"></span>
+                            </div>
+                        </label>
+                        {% if dossier_kyc.piece_recto %}
+                        <div class="mt-2 flex gap-2">
+                            <a href="{{ dossier_kyc.piece_recto.url }}" target="_blank" class="btn btn-sm btn-outline btn-primary">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                Voir
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Pièce d'identité (verso) -->
+                    <div class="mb-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                            </svg>
+                            <h4 class="font-medium text-primary">Pièce d'identité (verso)</h4>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-3">
+                            Téléchargez une photo ou un scan du verso de votre pièce d'identité.
+                        </p>
+                        <label data-upload-box class="relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors">
+                            <input type="file" name="piece_verso" accept="image/*,.pdf" class="sr-only" />
+                            {% if dossier_kyc.piece_verso %}
+                            <div data-upload-placeholder class="flex items-center gap-2 text-green-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>Document déjà envoyé</span>
+                            </div>
+                            {% else %}
+                            <div data-upload-placeholder class="flex flex-col items-center gap-2 text-gray-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                                </svg>
+                                <p>Glissez-déposez ou cliquez pour télécharger</p>
+                            </div>
+                            {% endif %}
+                            <div data-upload-selected class="hidden px-4 text-center">
+                                <span class="block text-sm font-medium text-primary">Fichier sélectionné</span>
+                                <span data-upload-name class="block text-xs text-gray-600 mt-1 break-all"></span>
+                            </div>
+                        </label>
+                        {% if dossier_kyc.piece_verso %}
+                        <div class="mt-2 flex gap-2">
+                            <a href="{{ dossier_kyc.piece_verso.url }}" target="_blank" class="btn btn-sm btn-outline btn-primary">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                Voir
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Selfie avec pièce d'identité -->
+                    <div class="mb-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            <h4 class="font-medium text-primary">Selfie avec pièce d'identité</h4>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-3">
+                            Prenez une photo de vous tenant votre pièce d'identité de manière visible.
+                            Assurez-vous que votre visage et la pièce d'identité sont clairement visibles.
+                        </p>
+                        <label data-upload-box class="relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors">
+                            <input type="file" name="selfie" accept="image/*" capture="user" class="sr-only" />
+                            {% if dossier_kyc.selfie %}
+                            <div data-upload-placeholder class="flex items-center gap-2 text-green-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>Document déjà envoyé</span>
+                            </div>
+                            {% else %}
+                            <div data-upload-placeholder class="flex flex-col items-center gap-2 text-gray-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                                <p>Glissez-déposez ou cliquez pour télécharger</p>
+                            </div>
+                            {% endif %}
+                            <div data-upload-selected class="hidden  bg-oran px-4 text-center">
+                                <span class="block text-sm font-medium text-primary">Fichier sélectionné</span>
+                                <span data-upload-name class="block text-xs text-gray-600 mt-1 break-all"></span>
+                            </div>
+                        </label>
+                        {% if dossier_kyc.selfie %}
+                        <div class="mt-2 flex gap-2">
+                            <a href="{{ dossier_kyc.selfie.url }}" target="_blank" class="btn btn-sm btn-outline btn-primary">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                Voir
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-6">
+                        <h4 class="font-medium text-blue-800 mb-2">Instructions pour les documents:</h4>
+                        <ul class="text-blue-700 text-sm space-y-1">
+                            <li>Les documents doivent être en couleur et lisibles.</li>
+                            <li>Votre visage doit être clairement visible sur le selfie.</li>
+                            <li>Assurez-vous que toutes les informations sur votre pièce d'identité sont visibles.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Bouton de soumission -->
+                    <div class="flex justify-end">
+                        <button type="submit" class="btn bg-primary text-white hover:bg-primary/90">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Soumettre les documents
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('[data-upload-box]').forEach(function (box) {
+                const input = box.querySelector('input[type="file"]');
+                const placeholder = box.querySelector('[data-upload-placeholder]');
+                const selectedBlock = box.querySelector('[data-upload-selected]');
+                const fileName = box.querySelector('[data-upload-name]');
+
+                input.addEventListener('change', function () {
+                    const selectedFile = input.files && input.files[0];
+
+                    if (!selectedFile) {
+                        placeholder?.classList.remove('hidden');
+                        selectedBlock?.classList.add('hidden');
+                        return;
+                    }
+
+                    fileName.textContent = selectedFile.name;
+                    placeholder?.classList.add('hidden');
+                    selectedBlock?.classList.remove('hidden');
+                });
+            });
+        });
+    </script>
+{% endblock %}

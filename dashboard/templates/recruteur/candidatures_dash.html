@@ -1,0 +1,105 @@
+{% extends "components/base.html" %}
+
+{% block title %}Tableau de bord Recruteur{% endblock %}
+{% block header_title %}Tableau de bord{% endblock %}
+{% block header_subtitle %}Bienvenue, {{ request.user.get_full_name|default:request.user.email }}{% endblock %}
+
+{% block content %}
+    <div class="flex-1 p-4 lg:p-8">
+                <!-- Filtres -->
+                <form method="get" class="card bg-white shadow-sm border border-gray-200 mb-6">
+                    {% csrf_token %}
+                    <div class="card-body">
+                        <h3 class="card-title text-primary mb-4">Filtres</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                            <div>
+                                <label for="offre_filter" class="label">
+                                    <span class="label-text text-primary font-medium mb-4">Offre</span>
+                                </label>
+                                <select name="offre" id="offre_filter" class="select border-accent w-full bg-white text-black selected:border-accent">
+                                    <option value="" {% if not filtre_offre %}selected{% endif %}>Toutes les offres</option>
+                                    {% for offre in toutes_les_offres %}
+                                        <option value="{{ offre.id }}" {% if filtre_offre == offre.id|stringformat:"s" %}selected{% endif %}>{{ offre.title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="statut_filter" class="label">
+                                    <span class="label-text text-primary font-medium mb-4">Statut</span>
+                                </label>
+                                <select name="statut" id="statut_filter" class="select border-accent w-full bg-white text-black selected:border-accent">
+                                    <option value="" {% if not filtre_statut %}selected{% endif %}>Tous les statuts</option>
+                                    <option value="EN_ATTENTE" {% if filtre_statut == "EN_ATTENTE" %}selected{% endif %}>En attente</option>
+                                    <option value="PRESELECTIONNE" {% if filtre_statut == "PRESELECTIONNE" %}selected{% endif %}>Présélectionné</option>
+                                    <option value="ACCEPTE" {% if filtre_statut == "ACCEPTE" %}selected{% endif %}>Accepté</option>
+                                    <option value="REFUSE" {% if filtre_statut == "REFUSE" %}selected{% endif %}>Refusé</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="score_min" class="label">
+                                    <span class="label-text text-primary font-medium mb-4">Score IA min.</span>
+                                </label>
+                                <input type="number" name="score_min" id="score_min" placeholder="Ex: 70" min="0" max="100"
+                                    value="{{ filtre_score_min }}" class="input border-accent w-full bg-white text-black selected:border-accent" />
+                            </div>
+                            <div class="flex items-end gap-2">
+                                <button type="submit" class="btn bg-primary text-white hover:bg-primary/90 flex-1">Appliquer</button>
+                                {% if filtre_offre or filtre_statut or filtre_score_min %}
+                                    <a href="{% url 'dashboard:recruteur_candidatures' %}" class="btn btn-outline btn-square" title="Réinitialiser">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Dossiers des candidatures -->
+                {% if candidatures_par_offre %}
+                    <!-- S'il y a des offres (La liste n'est pas vide) -->
+                    <div class="text-black space-y-4">
+                        <div class="grid grid-cols-3 md:grid-cols-4 gap-4">
+                            {% for offre, candidatures in candidatures_par_offre %}
+                                <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow {% if offre.status == "BROUILLON" %} border-dashed border-slate-400 {% endif %}
+                                            flex flex-col justify-between">
+                                    <h4 class="font-bold text-[#1E3A5F] text-lg">{{ offre.title }}</h4>
+                                    <p class="text-slate-600 line-clamp-2 text-sm">Publier le {{ offre.date_creation|date:"d/m/Y" }} à {{ offre.date_creation|date:"H:i" }} </p>
+                                    <p class="text-sm text-slate-500 mb-2">{{ offre.location }} — {{ offre.contract_type }}</p>
+                                    {% if offre.status == "BROUILLON" %}
+                                        <span class="badge bg-primary text-white text-xs p-2.5">Brouillon</span>
+                                    {% elif offre.status == "PUBLIE" %} 
+                                        <span class="badge bg-primary text-white text-xs p-2.5">Active</span>
+                                    {% elif offre.status == "CLOTURE" %} 
+                                        <span class="badge bg-primary text-white text-xs p-2.5">Clôturée</span>
+                                    {% elif offre.status == "EXPIRE" %}        
+                                        <span class="badge bg-primary text-white text-xs p-2.5">Expirée</span>
+                                    {% endif %}
+
+
+
+                                    <div class="pt-6 flex justify-between items-center">
+                                        <span class="text-sm text-slate-500">{{ candidatures|length }} candidatures</span>
+                                        <a href="{% url 'dashboard:recruteur_candidatures_offre' offre.id %}" class="text-sm font-medium text-[#E8722A] hover:underline">
+                                            Voir les candidatures →
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% elif msg %}
+                    <div class="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500">
+                        <p class="text-center font-medium">{{ msg }}</p>
+                    </div>
+                {% else %}
+                    <!-- Si le recruteur n'a encore rien publié -->
+                    <div class="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500">
+                        <p class="text-center font-medium">Vous n'avez pas encore publié d'offre d'emploi.</p>
+
+                        <a href="{% url "dashboard:recruteur_offres" %}" class="btn bg-primary mt-4 text-white hover:bg-primary/90">Publier une offre</a>
+                    </div>
+                {% endif %}
+            </div>
+{% endblock %}

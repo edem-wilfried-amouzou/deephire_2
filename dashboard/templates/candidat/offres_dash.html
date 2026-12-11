@@ -1,0 +1,206 @@
+{% extends "components/base.html" %}
+
+{% block title %}Tableau de bord Candidat{% endblock %}
+{% block header_title %}Tableau de bord{% endblock %}
+{% block header_subtitle %}Bienvenue, {{ request.user.get_full_name|default:request.user.email }}{% endblock %}
+
+{% block content %}
+    <div id="toast-container" class="toast toast-top toast-end z-50"></div>
+
+    <div class="flex-1 p-4 lg:p-8">
+        <!-- Filtres -->
+        <div class="card bg-white shadow-sm border border-gray-200 mb-6">
+            <div class="card-body">
+                <h3 class="card-title text-primary mb-4">Filtres</h3>
+                <form method="get" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                        <label for="mot_cle" class="label">
+                            <span class="label-text text-primary font-medium mb-2">Mots-clés</span>
+                        </label>
+                        <input type="text" id="mot_cle" name="mot_cle" value="{{ mot_cle|default:'' }}" placeholder="Ex: Python, Django" class="input border border-accent text-primary bg-white" />
+                    </div>
+                    <div>
+                        <label for="localisation" class="label">
+                            <span class="label-text text-primary font-medium mb-2">Localisation</span>
+                        </label>
+                        <input type="text" id="localisation" name="localisation" value="{{ localisation|default:'' }}" placeholder="Ex: Paris, Remote" class="input border border-accent text-primary bg-white" />
+                    </div>
+                    <div>
+                        <label for="type_contrat" class="label">
+                            <span class="label-text text-primary font-medium mb-2">Type de contrat</span>
+                        </label>
+                        <select id="type_contrat" name="type_contrat" class="select border border-accent text-primary bg-white w-full">
+                            <option value="">Tous les types</option>
+                            <option value="CDI" {% if type_contrat == 'CDI' %}selected{% endif %}>CDI</option>
+                            <option value="CDD" {% if type_contrat == 'CDD' %}selected{% endif %}>CDD</option>
+                            <option value="STAGE" {% if type_contrat == 'STAGE' %}selected{% endif %}>Stage</option>
+                            <option value="ALTERNANCE" {% if type_contrat == 'ALTERNANCE' %}selected{% endif %}>Alternance</option>
+                            <option value="FREELANCE" {% if type_contrat == 'FREELANCE' %}selected{% endif %}>Freelance</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="btn bg-primary text-white hover:bg-primary/90 w-full">Rechercher</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Liste des offres -->
+        {% if offres %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+            {% for offre in offres %}
+                <div class="card bg-white shadow-sm border border-gray-200 hover:shadow-md transition-shadow h-full flex flex-col justify-between">
+                    <div class="card-body p-4">
+                        <div class="flex flex-col md:flex-col-1 gap-4">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="font-semibold text-primary text-lg">{{ offre.title }}</h3>
+                                </div>
+                                <p class="text-sm text-gray-500">
+                                    {% if offre.recruiter %}{{ offre.recruiter }} • {% endif %}
+                                    {{ offre.contract_type }} • {{ offre.location }} • {% if offre.salary %}
+                                    <span class="text-sm font-medium text-accent">{{ offre.salary }}</span>
+                                    {% endif %}
+                                </p>
+                                <p class="text-gray-600 mt-6">{{ offre.description|truncatewords:15 }}</p>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    {% for competence in offre.required_skills|slice:":5" %}
+                                    <span class="badge badge-ghost badge-sm">{{ competence }}</span>
+                                    {% endfor %}
+                                </div>
+                                <p class="text-xs text-gray-500 mt-2">Publié {{ offre.date_creation|timesince }}</p>
+
+                            </div>
+                            <div class="flex flex-col items-end gap-2 mt-4">
+                                <button
+                                type="button"
+                                class="btn btn-sm bg-primary text-white hover:bg-primary/90 w-full"
+                                onclick="showOffreModal('{{ offre.id }}')">
+                                Voir l'offre
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <template id="offre-content-{{ offre.id }}">
+                        {% include "job_detail.html" with offre=offre entreprise=offre.recruiter  competences=offre.required_skills %}
+                    </template>
+
+                </div>
+            {% endfor %}
+        </div>
+        {% elif msg %}
+        <div class="grid grid-cols-1 justify-center items-center">
+            <div class="card bg-white w-full shadow-sm border border-gray-200 flex justify-center items-center gap-2 p-6">
+                <div class="card-body text-center py-12 flex flex-col justify-center items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="text-lg font-semibold text-primary mb-2">{{ msg }}</span>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="grid grid-cols-1">
+            <div class="card bg-white w-full shadow-sm border border-gray-200">
+                <div class="card-body text-center py-12">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <h3 class="text-lg font-semibold text-primary mb-2">Aucune offre trouvée</h3>
+                    <p class="text-gray-500">Essayez de modifier vos critères de recherche.</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
+        <div class="w-full  overflow-x-hidden flex justify-center items-center">
+            <nav aria-label="Pagination des offres" class="flex  flex-wrap items-center justify-center gap-2 mt-6 max-w-full">
+                {% if page_obj.has_previous %}
+                    <a href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-outline border border-primary text-primary hover:text-white">Précédent</a>
+                {% endif %}
+
+                {% for page_number in page_range %}
+                    {% if page_number == ellipsis %}
+                        <span class="px-2 text-sm text-gray-500">…</span>
+                    {% elif page_number == page_obj.number %}
+                        <span class="btn btn-sm btn-primary">{{ page_number }}</span>
+                    {% else %}
+                        <a href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page_number }}" class="btn btn-sm btn-outline border border-primary text-primary hover:text-white">{{ page_number }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page_obj.next_page_number }}" class="btn btn-sm btn-outline border border-primary text-primary hover:text-white">Suivant</a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Modale de détail d'offre : le contenu est copié depuis le <template> caché
+         de l'offre correspondante (voir bouton "Voir l'offre" ci-dessus), sans requête serveur. -->
+    <dialog id="offre_modal" class="modal">
+        <div class="modal-box max-w-2xl bg-white">
+            <form method="dialog">
+                <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+            </form>
+            <div id="offre-modal-content">
+                <!-- Contenu injecté par showOffreModal() -->
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button>close</button>
+        </form>
+    </dialog>
+
+    <!-- Affichage des messages Django (toasts) -->
+    {% if messages %}
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                {% for message in messages %}
+                showToast("{{ message|escapejs }}", "{{ message.tags }}");
+                {% endfor %}
+            });
+        </script>
+    {% endif %}
+
+    <script>
+        function showOffreModal(offreId) {
+            var tpl = document.getElementById('offre-content-' + offreId);
+            var modalContent = document.getElementById('offre-modal-content');
+            if (!tpl || !modalContent) return;
+            modalContent.innerHTML = '';
+            modalContent.appendChild(tpl.content.cloneNode(true));
+            document.getElementById('offre_modal').showModal();
+        }
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            // Mapping des tags Django vers les classes DaisyUI
+            let alertClass = 'alert-info';
+            if (type === 'success') alertClass = 'alert-success';
+            if (type === 'error' || type === 'danger') alertClass = 'alert-error';
+            if (type === 'warning') alertClass = 'alert-warning';
+
+            const toast = document.createElement('div');
+            // Ajout des classes DaisyUI appropriées
+            toast.className = `alert ${alertClass} shadow-lg rounded-xl text-sm max-w-xs text-white`;
+            toast.innerHTML = `<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Supprime proprement le toast après 5 secondes
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => toast.remove(), 500);
+            }, 5000);
+        }
+    </script>
+
+    
+
+{% endblock %}

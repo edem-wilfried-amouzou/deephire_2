@@ -1,0 +1,47 @@
+{% load static %}
+<div class="p-4 ">
+    <div class="flex flex-col md:flex-row justify-between items-start gap-4 mb-4">
+        <div>
+            <h1 class="text-2xl font-bold text-primary">{{ offre.title }}</h1>
+            <p class="text-gray-500 mt-1">
+                {% if entreprise %}{{ entreprise }} • {% endif %}
+                {{ offre.contract_type }} • {{ offre.location }}
+            </p>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-6">
+        <span class="badge badge-ghost">{{ offre.get_experience_level_display }}</span>
+        {% if offre.salary %}<span class="badge badge-ghost">{{ offre.salary }}</span>{% endif %}
+        <span class="badge badge-ghost">Date limite : {{ offre.application_deadline|date:"d/m/Y" }}</span>
+        {% if offre.kyc_required %}
+        <span class="badge bg-orange-100 text-orange-800">Vérification d'identité requise</span>
+        {% endif %}
+    </div>
+
+    <h2 class="font-semibold text-primary mb-2">Description du poste</h2>
+    <p class="text-gray-700 whitespace-pre-line mb-6">{{ offre.description }}</p>
+
+    {% if offre.required_skills %}
+    <h2 class="font-semibold text-primary mb-2">Compétences requises</h2>
+    <div class="flex flex-wrap text-gray-500 gap-2 mb-6">
+        {% for competence in offre.required_skills %}
+        <span class="badge badge-outline">{{ competence }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if offre.recruiter %}
+    <h2 class="font-semibold text-primary mb-6">Entreprise : {{ offre.recruiter }}</h2>
+    {% endif %}
+
+    <h2 class="font-semibold text-primary mb-6">Verification KYC : {% if offre.kyc_required == True %} Oblogatoire {% else %} Facultative {% endif %}</h2>
+
+
+    <div class="mt-4">
+        <a href="{% url 'applications:postuler' offre.id %}" class="btn bg-primary text-white hover:bg-primary/90">
+            Postuler à cette offre
+        </a>
+    </div>
+
+</div>

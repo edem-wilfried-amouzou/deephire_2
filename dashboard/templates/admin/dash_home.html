@@ -1,0 +1,93 @@
+{% extends "components/base.html" %}
+
+{% block title %}Tableau de bord Admin{% endblock %}
+{% block header_title %}Tableau de bord{% endblock %}
+{% block header_subtitle %}Bienvenue, {{ request.user.get_full_name|default:request.user.email }}{% endblock %}
+
+{% block content %}
+    <div class="flex-1 p-4 lg:p-8">
+                <!-- Statistiques -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="card bg-white shadow-sm border border-gray-200">
+                        <div class="card-body">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-[#1E3A5F]/10 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#1E3A5F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500">Utilisateurs</p>
+                                    <p class="text-2xl font-bold text-[#1E3A5F]">{{ total_utilisateurs }}</p>
+                                    <p class="text-xs text-gray-400">{{ total_candidats }} candidats · {{ total_recruteurs }} recruteurs</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white shadow-sm border border-gray-200">
+                        <div class="card-body">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-[#E8722A]/10 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#E8722A]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500">Offres publiées</p>
+                                    <p class="text-2xl font-bold text-[#1E3A5F]">{{ total_offres_publiees }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white shadow-sm border border-gray-200">
+                        <div class="card-body">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500">Candidatures</p>
+                                    <p class="text-2xl font-bold text-[#1E3A5F]">{{ total_candidatures }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white shadow-sm border border-gray-200">
+                        <div class="card-body">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500">KYC en attente</p>
+                                    <p class="text-2xl font-bold text-[#1E3A5F]">{{ kyc_en_attente }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphiques + activité récente -->
+                
+                    <div class="card bg-white shadow-sm border w-full border-gray-200">
+                        <div class="card-body w-full">
+                            <h2 class="card-title text-[#1E3A5F]">Activité récente</h2>
+                            <ul class="mt-2 space-y-3">
+                                {% for activite in activites_recentes %}
+                                <li class="text-sm border-b border-gray-100 pb-2 last:border-0">
+                                    <p class="text-gray-700">{{ activite.texte }}</p>
+                                    <p class="text-xs text-gray-400">{{ activite.date|date:"d/m/Y H:i" }}</p>
+                                </li>
+                                {% empty %}
+                                <li class="text-sm text-gray-400">Aucune activité pour le moment.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+            
+
+{% endblock %}

@@ -1,0 +1,53 @@
+<!-- Modale pour ajouter une compétence -->
+<dialog id="modal-ajouter-competence" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Ajouter une compétence</h3>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}" id="form-ajouter-competence">
+            {% csrf_token %}
+            <div class="form-control">
+                <label class="label mb-4">Compétence</label><br>
+                <input type="text" name="nouvelle_competence" class="input w-full input-bordered" required />
+            </div>
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-ajouter-competence')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<!-- Modales pour modifier/supprimer une compétence -->
+{% for comp in profil_candidat.competences %}
+<dialog id="modal-modifier-competence-{{ forloop.counter0 }}" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Modifier la compétence</h3><br>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}">
+            {% csrf_token %}
+            <input type="hidden" name="competence_index" value="{{ forloop.counter0 }}" />
+            <div class="form-control">
+                <label class="label mb-4">Compétence</label><br>
+                <input type="text" name="competence_modifiee" value="{{ comp }}" class="input w-full input-bordered" required />
+            </div>
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-modifier-competence-{{ forloop.counter0 }}')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<dialog id="modal-supprimer-competence-{{ forloop.counter0 }}" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Supprimer la compétence</h3><br>
+        <p>Êtes-vous sûr de vouloir supprimer la compétence "{{ comp }}" ?</p>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}">
+            {% csrf_token %}
+            <input type="hidden" name="competence_supprimer_index" value="{{ forloop.counter0 }}" />
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-supprimer-competence-{{ forloop.counter0 }}')">Annuler</button>
+                <button type="submit" class="btn btn-error">Supprimer</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+{% endfor %}

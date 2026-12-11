@@ -1,0 +1,210 @@
+{% extends "components/base.html" %}
+
+{% block title %}Tableau de bord Recruteur{% endblock %}
+{% block header_title %}Tableau de bord{% endblock %}
+{% block header_subtitle %}Bienvenue, {{ request.user.get_full_name|default:request.user.email }}{% endblock %}
+
+{% block content %}
+    <div id="toast-container" class="toast toast-top toast-end z-50"></div>
+
+    <div class="flex-1 p-4 lg:p-8">
+                <!-- Boutons d'action -->
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                    <h2 class="font-semibold text-slate-900 text-lg">Vous avez publié {{ offres.count }} offre(s)</h2>
+                    <div class="flex gap-2">
+                        
+                        <button class="btn bg-primary text-white hover:bg-primary/90" onclick="create_offer_modal.showModal()">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                            </svg>
+                            Créer une offre
+                        </button>
+
+
+                        <!-- La boîte de dialogue modale -->
+                        <dialog id="create_offer_modal" class="modal backdrop-blur-md">
+                        <div class="modal-box max-w-3xl bg-white text-white border border-slate-700">
+                            
+                            <!-- Bouton pour fermer la modale manuellement en haut à droite -->
+                            <form method="dialog">
+                            <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+                            </form>
+
+                            <h3 class="font-black text-center text-xl  text-slate-900 uppercase mb-12 ">Publier une nouvelle offre d'emploi</h3>
+                            
+                            <!-- Inclusion directe de ton formulaire de création -->
+                            {% include "recruteur/partial/creation_offre.html" %}
+
+                        </div>
+                        
+                        <!-- Permet de fermer la modale en cliquant n'importe où en dehors du formulaire -->
+                        <form method="dialog" class="modal-backdrop">
+                            <button>Fermer</button>
+                        </form>
+                        </dialog>
+
+                        <div class="relative group">
+                            <div tabindex="0" class="btn btn-outline border-accent text-accent hover:bg-accent/10">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
+                                </svg>
+                                Exporter
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+
+                            <ul class="absolute right-0 top-full mt-2 w-52 p-2 rounded-xl shadow-lg border border-slate-200 flex flex-col gap-2 z-50
+                                        bg-white opacity-0 invisible translate-y-1
+                                        group-hover:opacity-100 group-hover:visible group-hover:translate-y-0
+                                        transition-all duration-150">
+                                <li class="hover:bg-accent/10 rounded-xl">
+                                    <a href="{% url 'dashboard:exporter_offres_csv' %}" class="flex items-center gap-2 text-sm text-gray-700 hover:text-accent rounded-md p-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 014-4h4M7 7h10M7 7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V9a2 2 0 00-2-2M7 7V5a2 2 0 012-2h6a2 2 0 012 2v2" />
+                                        </svg>
+                                        Exporter en CSV
+                                    </a>
+                                </li>
+                                <li class="hover:bg-accent/10 rounded-xl">
+                                    <a href="{% url 'dashboard:exporter_offres_pdf' %}" class="flex items-center gap-2 text-sm text-gray-700 hover:text-accent rounded-md p-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                        Exporter en PDF
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
+        
+                    </div>
+                </div>
+                
+             
+                <!-- Filtres -->
+                <form method="get" class="card bg-white shadow-sm border border-gray-200 mb-6">
+                    {% csrf_token %}
+                    <div class="card-body">
+                        <h3 class="card-title text-primary mb-4">Filtres</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                            <div>
+                                <label for="statut_offre" class="label">
+                                    <span class="label-text text-primary font-medium mb-4">Statut</span>
+                                </label>
+                                <select name="statut" id="statut_offre" class="select border-accent w-full bg-white text-black selected:border-accent">
+                                    <option value="" {% if not filtre_statut %}selected{% endif %}>Tous les statuts</option>
+                                    <option value="PUBLIE" {% if filtre_statut == "PUBLIE" %}selected{% endif %}>Publiée</option>
+                                    <option value="BROUILLON" {% if filtre_statut == "BROUILLON" %}selected{% endif %}>Brouillon</option>
+                                    <option value="SUSPENDUE" {% if filtre_statut == "SUSPENDUE" %}selected{% endif %}>Suspendue</option>
+                                    <option value="CLOTURE" {% if filtre_statut == "CLOTURE" %}selected{% endif %}>Clôturée</option>
+                                    <option value="EXPIRE" {% if filtre_statut == "EXPIRE" %}selected{% endif %}>Expirée</option>
+                                </select>
+                                
+                            </div>
+                            <div>
+                                <label for="type_contrat" class="label mb-4">
+                                    <span class="label-text text-primary font-medium">Type de contrat</span>
+                                </label>
+                                <select name="contrat" id="type_contrat" class="select border-accent w-full bg-white text-black selected:border-accent">
+                                    <option value="" {% if not filtre_contrat %}selected{% endif %}>Tous les types</option>
+                                    <option value="CDI" {% if filtre_contrat == "CDI" %}selected{% endif %}>CDI</option>
+                                    <option value="CDD" {% if filtre_contrat == "CDD" %}selected{% endif %}>CDD</option>
+                                    <option value="STAGE" {% if filtre_contrat == "STAGE" %}selected{% endif %}>Stage</option>
+                                    <option value="ALTERNANCE" {% if filtre_contrat == "ALTERNANCE" %}selected{% endif %}>Alternance</option>
+                                    <option value="FREELANCE" {% if filtre_contrat == "FREELANCE" %}selected{% endif %}>Freelance</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="localisation" class="label">
+                                    <span class="label-text text-primary font-medium mb-4">Localisation</span>
+                                </label>
+                                <input type="text" name="localisation" id="localisation" placeholder="Ex: Paris"
+                                    value="{{ filtre_localisation }}" class="input border-accent w-full bg-white text-black selected:border-accent" />
+                            </div>
+                            <div class="flex items-end gap-2">
+                                <button type="submit" class="btn bg-primary text-white hover:bg-primary/90 flex-1">Appliquer</button>
+                                {% if filtre_statut or filtre_contrat or filtre_localisation %}
+                                    <a href="{% url 'dashboard:recruteur_offres' %}" class="btn btn-outline btn-square" title="Réinitialiser">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                            
+
+                {% if offres %}
+                    <!-- S'il y a des offres (La liste n'est pas vide) -->
+                    <div class="text-black space-y-4">
+                        
+                        
+                        <div class="grid grid-cols-3 md:grid-cols-4 gap-4">
+                            {% for offre in offres %}
+                                <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow 
+                                            {% if offre.status == "BROUILLON" %} border-dashed border-slate-400 {% endif %}
+                                             
+                                            flex flex-col justify-between">
+                                    <h4 class="font-bold text-[#1E3A5F] text-lg">{{ offre.title }}</h4>
+                                    <p class="text-sm text-slate-500 mb-2">{{ offre.location }} — {{ offre.contract_type }}</p>
+                                    <p class="text-slate-600 line-clamp-2 text-sm">{{ offre.description }}</p>
+                                    
+                                    <div class="mt-4 flex justify-between items-center">
+                                        <span class="badge bg-primary text-white text-xs p-2.5">{{ offre.get_status_display }}</span>
+                                        <a href="#" class="text-sm font-medium text-[#E8722A] hover:underline">
+                                            Voir les détails →
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- Si le recruteur n'a encore rien publié -->
+                    <div class="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500">
+                        <p class="text-center font-medium">{{ msg }}</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Conteneur pour les toasts -->
+            {% if messages %}
+                <script>
+                    document.addEventListener("DOMContentLoaded", function() {
+                        {% for message in messages %}
+                        showToast("{{ message|escapejs }}", "{{ message.tags }}");
+                        {% endfor %}
+                    });
+                </script>
+            {% endif %}
+
+            <script>
+                function showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+
+                // Mapping des tags Django vers les classes DaisyUI
+                let alertClass = 'alert-info';
+                if (type === 'success') alertClass = 'alert-success';
+                if (type === 'error' || type === 'danger') alertClass = 'alert-error';
+                if (type === 'warning') alertClass = 'alert-warning';
+
+                const toast = document.createElement('div');
+                // Ajout des classes DaisyUI appropriées
+                toast.className = `alert ${alertClass} shadow-lg rounded-xl text-sm max-w-xs text-white`;
+                toast.innerHTML = `<span>${message}</span>`;
+                
+                container.appendChild(toast);
+                
+                // Supprime proprement le toast après 5 secondes
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.5s ease';
+                    setTimeout(() => toast.remove(), 500);
+                }, 5000);
+            }
+        </script>
+{% endblock %}

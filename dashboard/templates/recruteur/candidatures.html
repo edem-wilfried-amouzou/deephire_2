@@ -1,0 +1,154 @@
+{% extends "components/base.html" %}
+
+{% block title %}Tableau de bord Recruteur{% endblock %}
+{% block header_title %}Tableau de bord{% endblock %}
+{% block header_subtitle %}Bienvenue, {{ request.user.get_full_name|default:request.user.email }}{% endblock %}
+
+{% block content %}
+    <div class="flex-1 p-4 lg:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <h1 class="text-2xl font-bold text-primary">Candidatures pour {{ offre.title }}</h1>
+
+            <div class="relative group w-fit">
+                <div tabindex="0" class="btn btn-outline border-accent text-accent hover:bg-accent/10">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
+                    </svg>
+                    Exporter
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+
+                <ul class="absolute right-0 top-full mt-2 w-52 p-2 rounded-xl shadow-lg border border-slate-200 flex flex-col gap-2 z-50
+                            bg-white opacity-0 invisible translate-y-1
+                            group-hover:opacity-100 group-hover:visible group-hover:translate-y-0
+                            transition-all duration-150">
+                    <li class="hover:bg-accent/10 rounded-xl">
+                        <a href="{% url 'dashboard:exporter_candidatures_csv' offre_id=offre.id %}" class="flex items-center gap-2 text-sm text-gray-700 hover:text-accent rounded-md p-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 014-4h4M7 7h10M7 7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V9a2 2 0 00-2-2M7 7V5a2 2 0 012-2h6a2 2 0 012 2v2" />
+                            </svg>
+                            Exporter en CSV
+                        </a>
+                    </li>
+                    <li class="hover:bg-accent/10 rounded-xl">
+                        <a href="{% url 'dashboard:exporter_candidatures_pdf' offre_id=offre.id %}" class="flex items-center gap-2 text-sm text-gray-700 hover:text-accent rounded-md p-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Exporter en PDF
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tableau des candidatures -->
+        <div class="card bg-white shadow-sm border border-gray-200">
+            <div class="card-body p-0">
+                <div class="overflow-x-auto">
+                    <table class="table w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="text-sm text-gray-500">Candidat</th>
+                                <th class="text-sm text-gray-500">Offre</th>
+                                <th class="text-sm text-gray-500">Date</th>
+                                <th class="text-sm text-gray-500">Score IA</th>
+                                <th class="text-sm text-gray-500">Statut</th>
+                                <th class="text-sm text-gray-500 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for candidature in candidatures %}
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <div class="avatar placeholder">
+                                            <div class="w-10 h-10 rounded-full bg-gray-200 text-gray-500 text-sm flex items-center justify-center">
+                                                {{ candidature.candidat.user.email|slice:":2"|upper }}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-primary">{{ candidature.candidat.user.get_full_name|default:candidature.candidat.user.username }}</p>
+                                            <p class="text-xs text-gray-500">{{ candidature.candidat.user.email }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <p class="font-medium text-primary">{{ candidature.offre.title }}</p>
+                                    <p class="text-xs text-gray-500">{{ candidature.offre.contract_type }}</p>
+                                </td>
+                                <td class="text-gray-500">{{ candidature.date_candidature|date:"d/m/Y" }}</td>
+                                <td>
+                                    <div class="flex items-center gap-2">
+                                        <div class="radial-progress text-primary" style="--value:{{ candidature.score_ia|default:0 }}; --size: 2rem; --thickness: 0.25rem;">
+                                            <span class="text-xs">{{ candidature.score_ia|default:0 }}%</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-sm {% if candidature.statut == 'preselectionne' %}bg-green-100 text-green-800{% elif candidature.statut == 'en_attente' %}bg-yellow-100 text-yellow-800{% elif candidature.statut == 'entretien' %}bg-blue-100 text-blue-800{% elif candidature.statut == 'accepte' %}bg-success text-white{% else %}bg-red-100 text-red-800{% endif %}">
+                                        {{ candidature.get_statut_display }}
+                                    </span>
+                                </td>
+                                <td class="text-right">
+                                    <!-- Actions: Voir le profil, Refuser, Mettre en Revision,Présélectionner, Accepter -->
+
+                                    <div class="flex gap-2 justify-end">
+
+                                        <!-- Voir le profil du candidat -->
+                                    <a href="#" class="btn btn-ghost btn-xs tooltip tooltip-left hover:bg-primary/10" data-tip="Voir le profil" onclick="profil.showModal()">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>
+                                    </a>
+                                        {% include "recruteur/partial/profil.html" %}
+
+                                        <!-- Refuser la candidature -->
+                                        <a href="{% url "dashboard:refuser_candidature" offre_id=offre.id  candidature_id=candidature.id %}" class="btn btn-ghost btn-xs tooltip tooltip-left" data-tip="Refuser">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                        </a>
+
+                                        <!-- Mettre en révision -->
+                                        <a href="{% url "dashboard:mettre_en_revision_candidature" offre_id=offre.id candidature_id=candidature.id %}" class="btn btn-ghost btn-xs tooltip tooltip-left" data-tip="Mettre en révision">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </a>
+                                            
+                                        <!-- Présélectionner la candidature -->
+                                        <a href="{% url "dashboard:preselectionner_candidature" offre_id=offre.id candidature_id=candidature.id %}" class="btn btn-ghost btn-xs tooltip tooltip-left" data-tip="Présélectionner">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <!-- Étoile (shortlist / mettre en avant) -->
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.977 2.89a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.977-2.89a1 1 0 00-1.176 0l-3.977 2.89c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.977-2.89c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                            </svg>
+                                        </a>
+
+                                        <!-- Accepter la candidature -->
+                                        <a href="{% url "dashboard:accepter_candidature" offre_id=offre.id candidature_id=candidature.id %}" class="btn btn-ghost btn-xs tooltip tooltip-left" data-tip="Accepter">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" fill="currentColor" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </a>
+                                        
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-8 text-gray-500">
+                                    <p>Aucune candidature trouvée.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

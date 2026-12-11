@@ -1,0 +1,113 @@
+{% extends "components/base.html" %}
+
+{% block title %}Tableau de bord Recruteur{% endblock %}
+
+{% block content %}
+    <div class="flex-1 p-4 lg:p-8">
+        <!-- Statistiques -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mb-6">
+            <div class="card bg-white shadow-sm border border-gray-200">
+                <div class="card-body">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Offres publiées</p>
+                            <p class="text-2xl font-bold text-primary">{{ nombre_offres }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card bg-white shadow-sm border border-gray-200">
+                <div class="card-body">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Candidatures reçues</p>
+                            <p class="text-2xl font-bold text-primary">{{ nombre_candidatures }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card bg-white shadow-sm border border-gray-200">
+                <div class="card-body">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Candidats présélectionnés</p>
+                            <p class="text-2xl font-bold text-primary">{{ nombre_preselectionnes }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offres récentes -->
+        <div class="card bg-white shadow-sm border border-gray-200">
+            <div class="card-body">
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6">
+                    <h2 class="card-title text-primary">Mes offres récentes</h2>
+                    <a href="{% url 'dashboard:recruteur_offres' %}" class="btn bg-primary text-white btn-sm mt-4 sm:mt-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Voir toutes mes offres
+                    </a>
+                </div>
+
+                {% if offres_recentes %}
+                    <div class="space-y-4">
+                        {% for offre in offres_recentes %}
+                            <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                <div class="flex flex-col sm:flex-row justify-between items-start">
+                                    <div>
+                                        <h3 class="font-semibold text-primary">{{ offre.title }}</h3>
+                                        <p class="text-sm text-gray-500 mt-1">
+                                            Publié le {{ offre.date_creation|date:"d/m/Y" }} • {{ offre.get_contract_type_display }} • {{ offre.location }}
+                                        </p>
+                                        {% if offre.required_skills %}
+                                            <div class="flex flex-wrap gap-2 mt-2">
+                                                {% for skill in offre.required_skills|slice:":4" %}
+                                                    <span class="badge badge-primary badge-sm">{{ skill }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex gap-2 mt-4 sm:mt-0">
+                                        {% if offre.status == "PUBLIE" %}
+                                            <span class="badge badge-success text-white badge-sm">Publiée</span>
+                                        {% elif offre.status == "BROUILLON" %}
+                                            <span class="badge badge-ghost badge-sm">Brouillon</span>
+                                        {% elif offre.status == "SUSPENDUE" %}
+                                            <span class="badge badge-warning badge-sm">Suspendue</span>
+                                        {% elif offre.status == "CLOTURE" %}
+                                            <span class="badge badge-info text-white badge-sm">Clôturée</span>
+                                        {% elif offre.status == "EXPIRE" %}
+                                            <span class="badge badge-error text-white badge-sm">Expirée</span>
+                                        {% endif %}
+                                        <a href="{% url 'dashboard:recruteur_candidatures_offre' offre.id %}" class="btn btn-ghost btn-xs">Voir</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500">
+                        <p class="text-center font-medium">Vous n'avez pas encore publié d'offre d'emploi.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

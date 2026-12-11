@@ -1,0 +1,234 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" style="scroll-behavior:smooth">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>DeepHire – Le recrutement intelligent, pour tous</title>
+  <link href="{% static 'css/output.css' %}" rel="stylesheet" type="text/css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+
+<body class="font-[Inter] bg-white text-gray-800 overflow-x-hidden">
+
+<!-- NAVBAR -->
+<header class="fixed top-0 w-full bg-white/95 backdrop-blur border-b border-gray-100    shadow-sm">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="#accueil" class="flex items-center gap-2 font-extrabold text-xl text-[#0F172A]">
+      
+      DeepHire
+    </a>
+    <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+      <a href="#accueil"   class="text-[#F97316] font-semibold border-b-2 border-[#F97316]">Accueil</a>
+      <a href="#mission"   class="hover:text-[#F97316] transition-colors">À propos</a>
+      <a href="#solutions" class="hover:text-[#F97316] transition-colors">Solutions</a>
+      <a href="#valeur"    class="hover:text-[#F97316] transition-colors">Valeur ajoutée</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <a href="{% url 'accounts:login' %}" class="text-sm font-medium text-gray-700 hover:text-[#F97316] transition-colors">Connexion</a>
+      <a href="{% url 'accounts:signup' %}" class="bg-[#F97316] hover:bg-orange-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors">Inscription</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="accueil" class="min-h-screen flex items-center pt-16" style="background:linear-gradient(135deg,#0F172A 0%,#1E293B 60%,#0F172A 100%)">
+  <div class="max-w-6xl mx-auto px-6 py-24 grid md:grid-cols-2  justify-between items-center">
+    <div>
+      <h1 class="text-6xl md:text-5xl font-extrabold text-white leading-tight mb-5">Le recrutement intelligent,<br/>pour tous</h1>
+      <p class="text-gray-400 mb-8 max-w-md leading-relaxed">Trouvez votre job idéal ou recrutez vos futurs talents grâce à la puissance de l'IA de TalentStream.</p>
+      <div class="flex flex-wrap gap-4">
+        <a href="#offres"    class="bg-[#F97316] hover:bg-orange-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors">Je cherche un emploi</a>
+        <a href="#solutions" class="border border-white/40 text-white hover:bg-white/10 font-semibold px-6 py-3 rounded-lg transition-colors">Je recrute</a>
+      </div>
+    </div>
+    <!-- Hero card -->
+    <div class="flex justify-center">
+      <div class="bg-[#1A2540] border border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="bg-orange-500/20 rounded-lg p-2">
+            <svg class="w-5 h-5 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </div>
+          <div>
+            <p class="text-white font-semibold text-sm">Analyse IA en cours</p>
+            <p class="text-gray-400 text-xs">Candidature #6024 • Développeur Fullstack</p>
+          </div>
+        </div>
+        <div class="mb-5">
+          <div class="flex justify-between mb-1">
+            <span class="text-gray-400 text-xs">Score de Matching</span>
+            <span class="text-[#F97316] text-xs font-bold">85% Match</span>
+          </div>
+          <div class="w-full bg-gray-700 rounded-full h-2"><div class="bg-[#F97316] h-2 rounded-full w-[85%]"></div></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white/5 rounded-xl p-3"><p class="text-gray-400 text-xs mb-1">Candidat</p><p class="text-white text-xs font-medium">Compétences validées</p></div>
+          <div class="bg-white/5 rounded-xl p-3"><p class="text-gray-400 text-xs mb-1">Recruteur</p><p class="text-white text-xs font-medium">Pipeline optimisé</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MISSION -->
+<section id="mission" class="py-24 bg-white">
+  <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+    <div>
+      <span class="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full inline-block mb-4" style="background:rgba(249,115,22,.12);color:#F97316">Notre Mission</span>
+      <h2 class="text-3xl md:text-4xl font-extrabold text-[#0F172A] leading-tight mb-5">Transformer le recrutement par une IA éthique et performante</h2>
+      <p class="text-gray-500 mb-8 leading-relaxed">Chez DeepHire, nous croyons que la technologie doit servir l'humain. Notre mission est de redéfinir les standards du recrutement en alliant la puissance de l'IA à une approche éthique et transparente.</p>
+      <div class="space-y-5">
+        <div class="flex gap-4"><div class="bg-orange-100 rounded-lg p-2 "><svg class="w-5 h-5 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><div><p class="font-semibold text-[#0F172A] mb-0.5">Innovation</p><p class="text-gray-500 text-sm">Pionnier du matching prédictif pour anticiper les besoins de demain.</p></div></div>
+        <div class="flex gap-4"><div class="bg-orange-100 rounded-lg p-2 shrink-0"><svg class="w-5 h-5 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div><div><p class="font-semibold text-[#0F172A] mb-0.5">Intégrité</p><p class="text-gray-500 text-sm">Des algorithmes équitables et transparents, garantissant l'égalité des chances.</p></div></div>
+        <div class="flex gap-4"><div class="bg-orange-100 rounded-lg p-2 shrink-0"><svg class="w-5 h-5 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div><div><p class="font-semibold text-[#0F172A] mb-0.5">Efficacité</p><p class="text-gray-500 text-sm">Une réduction drastique des cycles de recrutement pour libérer votre potentiel.</p></div></div>
+      </div>
+    </div>
+    <div class="bg-[#1E293B] rounded-2xl aspect-square flex flex-col items-center justify-center shadow-2xl relative">
+      <img src="{% static 'images/AI.png' %}" alt="Notre mission" class="rounded-xl" />
+      <div class="absolute -bottom-4 -left-4 bg-[#1A2540] border border-white/10 rounded-xl p-4 max-w-[220px] shadow-xl">
+        <p class="text-white text-xs italic leading-relaxed">"L'IA ne remplace pas le recruteur, elle lui redonne son rôle de conseiller stratégique."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTIONS -->
+<section id="solutions" class="py-24 bg-gray-50">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-14">
+      <span class="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full inline-block mb-4" style="background:rgba(249,115,22,.12);color:#F97316">Nos Solutions</span>
+      <h2 class="text-3xl md:text-4xl font-extrabold text-[#0F172A]">Des parcours adaptés à vos besoins</h2>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="bg-white border border-gray-200 rounded-2xl p-8 hover:-translate-y-1 transition-transform">
+        <div class="bg-orange-100 w-12 h-12 rounded-xl flex items-center justify-center mb-5"><svg class="w-6 h-6 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+        <h3 class="text-xl font-bold text-[#0F172A] mb-3">Pour les Candidats</h3>
+        <p class="text-gray-500 leading-relaxed mb-6">Boostez votre carrière avec l'IA. Analyse de CV, matching intelligent et opportunités sur mesure.</p>
+        <a href="#offres" class="text-[#F97316] font-semibold text-sm hover:underline flex items-center gap-1">Je cherche un emploi <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></a>
+      </div>
+      <div class="bg-[#1E293B] rounded-2xl p-8 hover:-translate-y-1 transition-transform">
+        <div class="bg-orange-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-5"><svg class="w-6 h-6 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
+        <h3 class="text-xl font-bold text-white mb-3">Pour les Recruteurs</h3>
+        <p class="text-gray-400 leading-relaxed mb-6">Recrutez avec une précision chirurgicale. Présélection automatisée, gain de temps et meilleurs profils.</p>
+        <a href="#" class="text-[#F97316] font-semibold text-sm hover:underline flex items-center gap-1">Je recrute <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALEUR AJOUTÉE -->
+<section id="valeur" class="py-24 bg-white">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-14">
+      <span class="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full inline-block mb-4" style="background:rgba(249,115,22,.12);color:#F97316">La Valeur Ajoutée</span>
+      <h2 class="text-3xl md:text-4xl font-extrabold text-[#0F172A]">Pourquoi DeepHire ?</h2>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="bg-gray-50 border border-gray-100 rounded-2xl p-8">
+        <p class="font-bold text-[#0F172A] mb-6">Pour les Candidats</p>
+        <div class="space-y-5">
+          <div class="flex gap-4"><div class="bg-orange-100 rounded-lg p-1.5 shrink-0 mt-0.5"><svg class="w-4 h-4 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div><div><p class="font-semibold text-[#0F172A] text-sm mb-0.5">Match intelligent</p><p class="text-gray-500 text-sm">Notre IA analyse en profondeur vos compétences pour vous proposer les offres les plus pertinentes.</p></div></div>
+          <div class="flex gap-4"><div class="bg-orange-100 rounded-lg p-1.5 shrink-0 mt-0.5"><svg class="w-4 h-4 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></div><div><p class="font-semibold text-[#0F172A] text-sm mb-0.5">Suivi en temps réel</p><p class="text-gray-500 text-sm">Sachez exactement où en est votre candidature à chaque étape du processus.</p></div></div>
+        </div>
+      </div>
+      <div class="bg-[#1E293B] rounded-2xl p-8">
+        <p class="font-bold text-white mb-6">Pour les Recruteurs</p>
+        <div class="space-y-5">
+          <div class="flex gap-4"><div class="bg-orange-500/20 rounded-lg p-1.5 shrink-0 mt-0.5"><svg class="w-4 h-4 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg></div><div><p class="font-semibold text-white text-sm mb-0.5">Présélection automatisée</p><p class="text-gray-400 text-sm">Laissez l'IA filtrer les candidatures pour ne garder que les profils d'excellence.</p></div></div>
+          <div class="flex gap-4"><div class="bg-orange-500/20 rounded-lg p-1.5 shrink-0 mt-0.5"><svg class="w-4 h-4 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div><div><p class="font-semibold text-white text-sm mb-0.5">Analyse prédictive</p><p class="text-gray-400 text-sm">Identifiez les talents à haut potentiel grâce à nos algorithmes de matching avancé.</p></div></div>
+          <div class="flex gap-4"><div class="bg-orange-500/20 rounded-lg p-1.5 shrink-0 mt-0.5"><svg class="w-4 h-4 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><p class="font-semibold text-white text-sm mb-0.5">Gain de temps massif</p><p class="text-gray-400 text-sm">Réduisez vos délais de recrutement de 45% grâce à l'automatisation intelligente.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% comment %} <!-- OFFRES -->
+<section id="offres" class="py-24 bg-gray-50">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="flex items-end justify-between mb-12">
+      <div>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-[#0F172A]">Dernières Opportunités</h2>
+        <p class="text-gray-500 mt-2">Postes correspondant à votre profil grâce au matching prédictif.</p>
+      </div>
+      <a href="#" class="text-[#F97316] font-semibold text-sm hover:underline flex items-center gap-1 whitespace-nowrap">Voir toutes les offres <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></a>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Card job générique réutilisable -->
+      <div class="bg-white border border-gray-200 rounded-2xl p-6 hover:-translate-y-1 transition-transform">
+        <div class="bg-[#1E293B] rounded-xl w-12 h-12 flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
+        <h4 class="font-bold text-[#0F172A] text-lg mb-1">Directeur Innovation</h4>
+        <p class="text-gray-500 text-sm mb-4">TechPulse Solutions</p>
+        <div class="flex gap-2 mb-5"><span class="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full">📍 Paris</span><span class="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full">CDI</span></div>
+        <button class="w-full bg-[#0F172A] hover:bg-[#F97316] text-white font-semibold text-sm py-2.5 rounded-xl transition-colors">Postuler maintenant</button>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-2xl p-6 hover:-translate-y-1 transition-transform">
+        <div class="bg-[#1E293B] rounded-xl w-12 h-12 flex items-center justify-center mb-4"><svg class="w-6 h-6 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg></div>
+        <h4 class="font-bold text-[#0F172A] text-lg mb-1">Lead UX Designer</h4>
+        <p class="text-gray-500 text-sm mb-4">CreativeFlow Agency</p>
+        <div class="flex gap-2 mb-5"><span class="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full">🌍 Remote</span><span class="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full">Freelance</span></div>
+        <button class="w-full bg-[#0F172A] hover:bg-[#F97316] text-white font-semibold text-sm py-2.5 rounded-xl transition-colors">Postuler maintenant</button>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-2xl flex flex-col justify-between p-6 hover:-translate-y-1 transition-transform">
+        <div>
+        <h4 class="font-bold text-[#0F172A] text-lg mb-1">Expert Data Scientist</h4>
+        <p class="text-gray-500 text-sm mb-4">Finscale Group</p>
+        <div class="flex gap-2 mb-5"><span class="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full">📍 Lyon</span><span class="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full">CDI</span></div>
+        </div>
+        <button class="w-full bg-[#0F172A] hover:bg-[#F97316] text-white font-semibold text-sm py-2.5 rounded-xl transition-colors">Postuler maintenant</button>
+      </div>
+    </div>
+  </div>
+</section> {% endcomment %}
+
+<!-- CTA FINAL -->
+<section id="inscription" class="py-24 relative overflow-hidden" style="background:linear-gradient(135deg,#0F172A 0%,#1E293B 60%,#0F172A 100%)">
+  <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+    <div class="flex justify-center">
+      <div class="bg-[#1A2540] border border-white/10 rounded-2xl p-8 w-64">
+        <div class="flex items-center gap-2 mb-3"><div class="bg-orange-500/20 rounded-lg p-1.5"><svg class="w-4 h-4 text-[#F97316]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div><p class="text-white text-sm font-semibold">Performance</p></div>
+        <p class="text-5xl font-black text-[#F97316] mb-1">+45%</p>
+        <p class="text-gray-400 text-sm">Rapidité de recrutement accrue</p>
+      </div>
+    </div>
+    <div>
+      <h2 class="text-4xl md:text-5xl font-extrabold text-white leading-tight mb-5">Rejoignez le futur du recrutement.</h2>
+      <p class="text-gray-400 mb-8 leading-relaxed">Que vous cherchiez votre prochain défi ou le collaborateur idéal, DeepHire vous accompagne avec précision.</p>
+      <a href="#" class="bg-[#F97316] hover:bg-orange-600 text-white font-semibold px-8 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2">
+        Démarrer gratuitement
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-[#0F172A] text-gray-400 py-16">
+  <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-3 gap-12">
+    <div>
+      <a href="#accueil" class="flex items-center gap-2 font-bold text-xl text-white mb-4"><span class="bg-[#F97316] text-white rounded-lg w-8 h-8 flex items-center justify-center text-sm font-black">D</span>DeepHire</a>
+      <p class="text-sm leading-relaxed mb-5">La plateforme de recrutement nouvelle génération pour les entreprises et les candidats.</p>
+    </div>
+    <div>
+      <h4 class="font-semibold text-white mb-5">Liens Utiles</h4>
+      <ul class="space-y-3 text-sm">
+        <li><a href="#accueil"   class="hover:text-[#F97316] transition-colors">Accueil</a></li>
+        <li><a href="#mission"   class="hover:text-[#F97316] transition-colors">À propos</a></li>
+        <li><a href="#solutions" class="hover:text-[#F97316] transition-colors">Contact</a></li>
+        <li><a href="#valeur"    class="hover:text-[#F97316] transition-colors">Support</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="font-semibold text-white mb-2">Newsletter</h4>
+      <p class="text-sm mb-4">L'actualité du recrutement IA dans votre boîte mail.</p>
+      <div class="flex gap-2">
+        <input type="email" placeholder="Votre email" class="bg-white/10 border border-white/20 text-white placeholder-gray-500 text-sm px-4 py-2.5 rounded-lg flex-1 focus:outline-none focus:border-[#F97316]"/>
+        <button class="bg-[#F97316] hover:bg-orange-600 text-white p-2.5 rounded-lg transition-colors"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="max-w-6xl mx-auto px-6 mt-12 pt-6 border-t border-white/10 text-center text-xs text-gray-600">© 2026 DeepHire. Tous droits réservés.</div>
+</footer>
+
+</body>
+</html>

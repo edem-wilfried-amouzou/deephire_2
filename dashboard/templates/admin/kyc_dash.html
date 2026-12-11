@@ -1,0 +1,119 @@
+{% extends "components/base.html" %}
+
+{% block title %}Tableau de bord Admin{% endblock %}
+{% block header_title %}Tableau de bord{% endblock %}
+{% block header_subtitle %}Bienvenue, {{ request.user.get_full_name|default:request.user.email }}{% endblock %}
+
+{% block content %}
+   <div class="flex-1 p-4 lg:p-8 space-y-6">
+                {% if candidatures_kyc_en_retard %}
+                <div class="card bg-white shadow-sm border border-red-200">
+                    <div class="card-body">
+                        <h2 class="card-title text-red-600">Délai KYC dépassé (dossier non soumis)</h2>
+                        <div class="overflow-x-auto">
+                            <table class="table table-zebra w-full">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="text-sm text-gray-500">Candidat</th>
+                                        <th class="text-sm text-gray-500">Offre</th>
+                                        <th class="text-sm text-gray-500">Demandé le</th>
+                                        <th class="text-sm text-gray-500">Délai expiré le</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for c in candidatures_kyc_en_retard %}
+                                    <tr>
+                                        <td class="font-medium text-primary">{{ c.candidat.user.get_full_name|default:c.candidat.user.email }}</td>
+                                        <td class="text-sm text-gray-500">{{ c.offre.title }}</td>
+                                        <td class="text-sm text-gray-500">{{ c.kyc_demande_le|date:"d/m/Y H:i" }}</td>
+                                        <td class="text-sm text-red-600">{{ c.kyc_delai_expire_le|date:"d/m/Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="card bg-white shadow-sm border border-gray-200">
+                    <div class="card-body">
+                        <div class="flex flex-col sm:flex-row justify-between items-center mb-6">
+                            <h2 class="card-title text-primary">Dossiers KYC</h2>
+                            <form method="get" class="flex gap-2 mt-4 sm:mt-0">
+                                <select name="statut" class="select select-bordered select-sm bg-white" onchange="this.form.submit()">
+                                    <option value="EN_ATTENTE" {% if statut_filtre == "EN_ATTENTE" %}selected{% endif %}>En attente</option>
+                                    <option value="VALIDE" {% if statut_filtre == "VALIDE" %}selected{% endif %}>Validés</option>
+                                    <option value="REFUSE" {% if statut_filtre == "REFUSE" %}selected{% endif %}>Refusés</option>
+                                    <option value="" {% if statut_filtre == "" %}selected{% endif %}>Tous</option>
+                                </select>
+                            </form>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="table table-zebra w-full">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="text-sm text-gray-500">Candidat</th>
+                                        <th class="text-sm text-gray-500">Email</th>
+                                        <th class="text-sm text-gray-500">Date soumission</th>
+                                        <th class="text-sm text-gray-500">Documents</th>
+                                        <th class="text-sm text-gray-500">Statut</th>
+                                        <th class="text-sm text-gray-500 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dossier in dossiers %}
+                                    <tr>
+                                        <td>
+                                            <div class="flex items-center gap-3">
+                                                <div class="avatar placeholder">
+                                                    <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 text-xs flex items-center justify-center">
+                                                        {{ dossier.candidat.user.email|slice:":2"|upper }}
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <p class="font-medium text-primary">{{ dossier.candidat.user.get_full_name|default:dossier.candidat.user.email }}</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-sm text-gray-500">{{ dossier.candidat.user.email }}</td>
+                                        <td class="text-sm text-gray-500">{{ dossier.date_soumission|date:"d/m/Y" }}</td>
+                                        <td class="text-sm">
+                                            <a href="{{ dossier.piece_recto.url }}" target="_blank" class="link link-primary">Recto</a> ·
+                                            <a href="{{ dossier.piece_verso.url }}" target="_blank" class="link link-primary">Verso</a> ·
+                                            <a href="{{ dossier.selfie.url }}" target="_blank" class="link link-primary">Selfie</a>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-sm {% if dossier.statut == 'VALIDE' %}badge-success{% elif dossier.statut == 'REFUSE' %}badge-error{% else %}badge-warning{% endif %}">
+                                                {{ dossier.get_statut_display }}
+                                            </span>
+                                        </td>
+                                        <td class="text-right">
+                                            {% if dossier.statut == 'EN_ATTENTE' %}
+                                            <div class="flex gap-2 justify-end">
+                                                <form method="post" action="{% url 'kyc:valider' dossier.id %}">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-success btn-xs">Valider</button>
+                                                </form>
+                                                <form method="post" action="{% url 'kyc:refuser' dossier.id %}" onsubmit="return this.motif_refus.value.trim() !== '' || confirm('Refuser sans motif ?');">
+                                                    {% csrf_token %}
+                                                    <input type="text" name="motif_refus" placeholder="Motif du refus" class="input input-bordered input-xs w-32" />
+                                                    <button type="submit" class="btn btn-error btn-xs">Refuser</button>
+                                                </form>
+                                            </div>
+                                            {% else %}
+                                            <span class="text-xs text-gray-400">Traité{% if dossier.traite_par %} par {{ dossier.traite_par }}{% endif %}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center py-8 text-gray-500">Aucun dossier KYC trouvé.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+{% endblock %}

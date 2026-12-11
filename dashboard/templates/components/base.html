@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DeepHire{% endblock %}</title>
+ 
+    <style>
+        /* Thème daisyUI aligné sur la charte DeepHire : blanc / gris / #0F172A / #F97316.
+           daisyUI v5 lit ces variables directement, donc btn-primary, badge, modal-box,
+           input-bordered:focus, etc. héritent automatiquement — sans rien changer
+           dans les templates. */
+        :root {
+            --color-primary: #0F172A;
+            --color-primary-content: #ffffff;
+            --color-accent: #F97316;
+            --color-accent-content: #ffffff;
+            --color-error: #dc2626;
+            --radius-box: 1rem;
+            --radius-field: 0.65rem;
+        }
+    </style>
+
+    <link href="{% static 'css/output.css' %}" rel="stylesheet" type="text/css" />
+
+</head>
+<body class="h-full">
+    <div class="drawer lg:drawer-open">
+        <input id="main-drawer" type="checkbox" class="drawer-toggle" />
+        <div class="drawer-side">
+            <label for="main-drawer" class="drawer-overlay"></label>
+            {% include 'components/aside.html'%}
+        </div>
+
+        <div class="drawer-content bg-white flex flex-col">
+
+            {% include 'components/header.html' %}
+
+            <main>
+                {% block content %}
+                {% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

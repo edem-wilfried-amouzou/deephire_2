@@ -1,0 +1,170 @@
+{% extends "components/base.html" %}
+
+{% block title %}Tableau de bord Recruteur{% endblock %}
+{% block header_title %}Tableau de bord{% endblock %}
+{% block header_subtitle %}Bienvenue, {{ request.user.get_full_name|default:request.user.email }}{% endblock %}
+
+{% block content %}
+<div class="flex-1 p-4 lg:p-8 space-y-6">
+
+    <!-- Informations de l'entreprise -->
+    <div class="card bg-white shadow-sm border border-gray-200">
+        <div class="card-body">
+            <h2 class="card-title text-primary mb-6">Informations de l'entreprise</h2>
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="entreprise">
+
+                <!-- Logo -->
+                <div class="flex flex-col items-center gap-4">
+                    <div class="avatar">
+                        <div class="w-24 h-24 rounded-full ring ring-primary/20 ring-offset-2">
+                            {% if profil.logo %}
+                                <img src="{{ profil.logo.url }}" alt="Logo de l'entreprise" class="object-cover" />
+                            {% else %}
+                                <div class="w-full h-full bg-gray-200 flex items-center justify-center text-primary text-2xl font-semibold">
+                                    {{ profil.raison_sociale|default:request.user.email|slice:":2"|upper }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <label class="btn btn-outline btn-accent btn-sm cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        Changer le logo
+                        <input type="file" name="logo" accept="image/*" class="hidden" />
+                    </label>
+                </div>
+
+                <!-- Identité -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="raison_sociale" class="label"><span class="label-text text-primary font-medium mb-2">Raison sociale</span></label>
+                        <input type="text" id="raison_sociale" name="raison_sociale" value="{{ profil.raison_sociale }}" class="input border-accent w-full bg-white text-black selected:border-accent" required />
+                    </div>
+                    <div>
+                        <label for="nom_commercial" class="label"><span class="label-text text-primary font-medium mb-2">Nom commercial</span></label>
+                        <input type="text" id="nom_commercial" name="nom_commercial" value="{{ profil.nom_commercial }}" placeholder="Si différent de la raison sociale" class="input border-accent w-full bg-white text-black selected:border-accent" />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="description" class="label"><span class="label-text text-primary font-medium  mb-2">Description de l'entreprise</span></label>
+                    <textarea id="description" name="description" rows="4" class="textarea textarea-bordered border-accent w-full bg-white text-black selected:border-accent">{{ profil.description }}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="secteur" class="label"><span class="label-text text-primary font-medium mb-2 border-accent w-full bg-white text-black selected:border-accent">Secteur d'activité</span></label>
+                        <select id="secteur" name="secteur" class="select border-accent w-full bg-white text-black selected:border-accent">
+                            <option value="" {% if not profil.secteur %}selected{% endif %}>Sélectionnez un secteur</option>
+                            <option value="INFORMATIQUE" {% if profil.secteur == "INFORMATIQUE" %}selected{% endif %}>Informatique / Tech</option>
+                            <option value="FINANCE" {% if profil.secteur == "FINANCE" %}selected{% endif %}>Finance / Banque</option>
+                            <option value="SANTE" {% if profil.secteur == "SANTE" %}selected{% endif %}>Santé</option>
+                            <option value="EDUCATION" {% if profil.secteur == "EDUCATION" %}selected{% endif %}>Éducation</option>
+                            <option value="COMMERCE" {% if profil.secteur == "COMMERCE" %}selected{% endif %}>Commerce / Distribution</option>
+                            <option value="INDUSTRIE" {% if profil.secteur == "INDUSTRIE" %}selected{% endif %}>Industrie</option>
+                            <option value="AUTRE" {% if profil.secteur == "AUTRE" %}selected{% endif %}>Autre</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="forme_juridique" class="label"><span class="label-text text-primary font-medium mb-2 border-accent w-full bg-white text-black selected:border-accent">Forme juridique</span></label>
+                        <select id="forme_juridique" name="forme_juridique" class="select border-accent w-full bg-white text-black selected:border-accent">
+                            <option value="" {% if not profil.forme_juridique %}selected{% endif %}>Sélectionnez une forme</option>
+                            <option value="SARL" {% if profil.forme_juridique == "SARL" %}selected{% endif %}>SARL</option>
+                            <option value="SA" {% if profil.forme_juridique == "SA" %}selected{% endif %}>SA</option>
+                            <option value="SAS" {% if profil.forme_juridique == "SAS" %}selected{% endif %}>SAS</option>
+                            <option value="SASU" {% if profil.forme_juridique == "SASU" %}selected{% endif %}>SASU</option>
+                            <option value="EI" {% if profil.forme_juridique == "EI" %}selected{% endif %}>Entreprise Individuelle</option>
+                            <option value="EURL" {% if profil.forme_juridique == "EURL" %}selected{% endif %}>EURL</option>
+                            <option value="AUTRE" {% if profil.forme_juridique == "AUTRE" %}selected{% endif %}>Autre</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Informations légales -->
+                <div class="border-t border-gray-100 pt-4">
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2 border-accent w-full bg-white text-black selected:border-accent mb-8 ">Informations légales</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="numero_immatriculation" class="label"><span class="label-text text-primary font-medium mb-2">N° d'immatriculation</span></label>
+                            <input type="text" id="numero_immatriculation" name="numero_immatriculation" value="{{ profil.numero_immatriculation }}" placeholder="SIREN, SIRET ou RCCM" class="input border-accent w-full bg-white text-black selected:border-accent" />
+                        </div>
+                        <div>
+                            <label for="numero_fiscal" class="label"><span class="label-text text-primary font-medium mb-2">N° d'identification fiscale</span></label>
+                            <input type="text" id="numero_fiscal" name="numero_fiscal" value="{{ profil.numero_fiscal }}" placeholder="NIF ou n° TVA intracommunautaire" class="input border-accent w-full bg-white text-black selected:border-accent" />
+                        </div>
+                        <div>
+                            <label for="capital_social" class="label"><span class="label-text text-primary font-medium mb-2">Capital social</span></label>
+                            <input type="text" id="capital_social" name="capital_social" value="{{ profil.capital_social }}" placeholder="Ex: 10 000 000 FCFA" class="input border-accent w-full bg-white text-black selected:border-accent" />
+                        </div>
+                        <div>
+                            <label for="adresse_siege" class="label"><span class="label-text text-primary font-medium mb-2">Adresse du siège social</span></label>
+                            <input type="text" id="adresse_siege" name="adresse_siege" value="{{ profil.adresse_siege }}" placeholder="Ex: 10 000 000 FCFA" class="input border-accent w-full bg-white text-black selected:border-accent" />
+                        </div>
+                       
+                    </div>
+                </div>
+
+                <!-- Contact -->
+                <div class="border-t border-gray-100 pt-4">
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2 border-accent w-full bg-white text-black selected:border-accent mb-8 ">Contact & liens</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="telephone_contact" class="label"><span class="label-text text-primary font-medium mb-2">Téléphone</span></label>
+                            <input type="tel" id="telephone_contact" name="telephone_contact" value="{{ profil.telephone_contact }}" class="input border-accent w-full bg-white text-black selected:border-accent" />
+                        </div>
+                        <div>
+                            <label for="email_contact" class="label"><span class="label-text text-primary font-medium mb-2">Email de contact</span></label>
+                            <input type="email" id="email_contact" name="email_contact" value="{{ profil.email_contact }}" class="input border-accent w-full bg-white text-black selected:border-accent" />
+                        </div>
+                        <div>
+                            <label for="site_web" class="label"><span class="label-text text-primary font-medium mb-2">Site internet</span></label>
+                            <input type="url" id="site_web" name="site_web" value="{{ profil.site_web }}" placeholder="https://..." class="input border-accent w-full bg-white text-black selected:border-accent" />
+                        </div>
+                        <div>
+                            <label for="linkedin" class="label"><span class="label-text text-primary font-medium mb-2">LinkedIn</span></label>
+                            <input type="url" id="linkedin" name="linkedin" value="{{ profil.linkedin }}" placeholder="https://linkedin.com/company/..." class="input border-accent w-full bg-white text-black selected:border-accent" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                    <button type="reset" class="btn btn-outline border-gray-300 text-gray-600 hover:bg-gray-100">Annuler</button>
+                    <button type="submit" class="btn bg-primary text-white hover:bg-primary/90">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mot de passe -->
+    <div class="card bg-white shadow-sm border border-gray-200">
+        <div class="card-body">
+            <h2 class="card-title text-primary mb-6">Sécurité</h2>
+            <form method="post" class="space-y-4 ">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="mot_de_passe">
+                <div class=" flex flex-cols-1 justify-between"> 
+                    <div>
+                        <label for="ancien_mot_de_passe" class="label"><span class="label-text text-primary font-medium mb-2">Mot de passe actuel</span></label>
+                        <input type="password" id="ancien_mot_de_passe" name="ancien_mot_de_passe" class="input border-accent w-full bg-white text-black selected:border-accent" required />
+                    </div>
+                    <div>
+                        <label for="nouveau_mot_de_passe" class="label"><span class="label-text text-primary font-medium mb-2">Nouveau mot de passe</span></label>
+                        <input type="password" id="nouveau_mot_de_passe" name="nouveau_mot_de_passe" minlength="8" class="input border-accent w-full bg-white text-black selected:border-accent" required />
+                    </div>
+                    <div>
+                        <label for="confirmation_mot_de_passe" class="label"><span class="label-text text-primary font-medium mb-2">Confirmer le nouveau mot de passe</span></label>
+                        <input type="password" id="confirmation_mot_de_passe" name="confirmation_mot_de_passe" minlength="8" class="input border-accent w-full bg-white text-black selected:border-accent" required />
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button type="submit" class="btn bg-primary text-white hover:bg-primary/90">Modifier le mot de passe</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "components/base.html" %}
+
+{% block title %}Tableau de bord Candidat{% endblock %}
+{% block header_title %}Tableau de bord{% endblock %}
+{% block header_subtitle %}Bienvenue, {{ request.user.get_full_name|default:request.user.email }}{% endblock %}
+
+{% block content %}
+<div class="flex-1 p-4 lg:p-8">
+    <!-- Statistiques -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <!-- Candidatures en cours -->
+        <div class="card bg-white shadow-sm border border-gray-200">
+            <div class="card-body">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Candidatures en cours</p>
+                        <p class="text-2xl font-bold text-primary">{{ candidatures_en_cours|default:0 }}</p>
+                        <p class="text-xs text-blue-600 mt-1">Suivi actif</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Candidatures acceptées -->
+        <div class="card bg-white shadow-sm border border-gray-200">
+            <div class="card-body">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Candidatures acceptées</p>
+                        <p class="text-2xl font-bold text-primary">{{ candidatures_acceptees|default:0 }}</p>
+                        <p class="text-xs text-green-600 mt-1">Taux: {{ taux_acceptation|default:0 }}%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profil complété -->
+        <div class="card bg-white shadow-sm border border-gray-200">
+            <div class="card-body">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Profil complété à</p>
+                        {% if profil_completion|default:0 >= 75 %}
+                            <p class="text-2xl font-bold text-green-600">{{ profil_completion|default:0 }}%</p>
+                            <div class="w-full bg-gray-200 rounded-full h-1.5 mt-2">
+                                <div class="bg-green-600 h-1.5 rounded-full" style="width: {{ profil_completion|default:0 }}%"></div>
+                            </div>
+                        {% elif profil_completion|default:0 >= 50 %}
+                            <p class="text-2xl font-bold text-amber-600">{{ profil_completion|default:0 }}%</p>
+                            <div class="w-full bg-gray-200 rounded-full h-1.5 mt-2">
+                                <div class="bg-amber-500 h-1.5 rounded-full" style="width: {{ profil_completion|default:0 }}%"></div>
+                            </div>
+                        {% else %}
+                            <p class="text-2xl font-bold text-red-600">{{ profil_completion|default:0 }}%</p>
+                            <div class="w-full bg-gray-200 rounded-full h-1.5 mt-2">
+                                <div class="bg-red-500 h-1.5 rounded-full" style="width: {{ profil_completion|default:0 }}%"></div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offres recommandées -->
+    <div class="card bg-white shadow-sm border border-gray-200">
+        <div class="card-body">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="card-title text-primary">Offres recommandées pour vous</h2>
+                <a href="{% url 'dashboard:candidat_offres' %}" class="btn btn-sm bg-primary text-white hover:bg-primary/90">
+                    Voir toutes
+                </a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for offre in offres_recommandees %}
+                <div class="card bg-gray-50 border border-gray-200 hover:shadow-md transition-shadow h-full">
+                    <div class="card-body p-4">
+                        <div class="flex justify-between items-start gap-4">
+                            <div>
+                                <h3 class="font-semibold text-primary">{{ offre.title }}</h3>
+                                <p class="text-sm text-gray-500 mt-1">
+                                    {{ offre.recruiter }} • {{ offre.contract_type }} • {{ offre.location }}
+                                </p>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    {% for competence in offre.required_skills|slice:":3" %}
+                                    <span class="badge badge-ghost badge-sm">{{ competence }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <span class="text-xs text-gray-500 mt-2">Publié {{ offre.date_creation|timesince }}</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-200 flex justify-between items-center gap-4">
+                            <p class="text-xs text-gray-500">Salaire: {{ offre.salary|default:"Non spécifié" }}</p>
+                            <a href="{% url 'dashboard:candidat_offres' %}" class="btn btn-sm bg-primary text-white hover:bg-primary/90">
+                                Postuler
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-span-full text-center py-8 text-gray-500">
+                    <p>Aucune offre recommandée.</p>
+                    <p class="mt-2">Complétez votre profil pour recevoir des suggestions personnalisées.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

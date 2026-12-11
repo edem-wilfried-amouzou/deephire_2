@@ -1,0 +1,71 @@
+<!-- Modale pour ajouter une langue -->
+<dialog id="modal-ajouter-langue" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Ajouter une langue</h3>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}" id="form-ajouter-langue">
+            {% csrf_token %}
+            <div class="form-control">
+                <label class="label mb-2">Langue</label><br>
+                <input type="text" name="nouvelle_langue_nom" class="input w-full input-bordered" required />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-4 ">Niveau</label><br>
+                <select name="nouvelle_langue_niveau" class="select select-bordered w-full">
+                    <option value="Débutant">Débutant</option>
+                    <option value="Intermédiaire">Intermédiaire</option>
+                    <option value="Courant">Courant</option>
+                    <option value="Bilingue">Bilingue</option>
+                </select>
+            </div>
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-ajouter-langue')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<!-- Modales pour modifier/supprimer une langue -->
+{% for l in profil_candidat.langues %}
+<dialog id="modal-modifier-langue-{{ forloop.counter0 }}" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Modifier la langue</h3>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}">
+            {% csrf_token %}
+            <input type="hidden" name="langue_index" value="{{ forloop.counter0 }}" />
+            <div class="form-control">
+                <label class="label mb-2">Langue</label><br>
+                <input type="text" name="langue_modifiee_nom" value="{{ l.nom }}" class="input w-full input-bordered" required />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-4">Niveau</label><br>
+                <select name="langue_modifiee_niveau" class="select select-bordered w-full">
+                    <option value="Débutant" {% if l.niveau == 'Débutant' %}selected{% endif %}>Débutant</option>
+                    <option value="Intermédiaire" {% if l.niveau == 'Intermédiaire' %}selected{% endif %}>Intermédiaire</option>
+                    <option value="Courant" {% if l.niveau == 'Courant' %}selected{% endif %}>Courant</option>
+                    <option value="Bilingue" {% if l.niveau == 'Bilingue' %}selected{% endif %}>Bilingue</option>
+                </select>
+            </div>
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-modifier-langue-{{ forloop.counter0 }}')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<dialog id="modal-supprimer-langue-{{ forloop.counter0 }}" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Supprimer la langue</h3>
+        <p>Êtes-vous sûr de vouloir supprimer la langue "{{ l.nom }}" ?</p>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}">
+            {% csrf_token %}
+            <input type="hidden" name="langue_supprimer_index" value="{{ forloop.counter0 }}" />
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-supprimer-langue-{{ forloop.counter0 }}')">Annuler</button>
+                <button type="submit" class="btn btn-error">Supprimer</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+{% endfor %}

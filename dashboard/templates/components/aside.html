@@ -1,0 +1,107 @@
+<aside class="w-64 min-h-full flex flex-col justify-between bg-[#0F172A] text-white p-4">
+                <h1 class="font-bold text-lg mb-8">DeepHire</h1>
+                
+                <nav class="flex flex-col gap-2">
+                    <!-- Liens dynamiques vers vos apps -->
+                     {% if user_role == 'ADMIN' %}
+                <a href="{% url 'dashboard:admin_acceuil' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'admin_acceuil' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                    </svg>
+                    <span>Tableau de bord</span>
+                </a>
+                <a href="{% url 'dashboard:admin_kyc' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'admin_kyc' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Vérification KYC</span>
+                </a>
+                <a href="{% url 'dashboard:admin_profil' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'admin_profil' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Profil</span>
+                </a>
+                <a href="{% url 'dashboard:admin_rapport' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'admin_rapport' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Rapports</span>
+                </a>
+            {% elif user_role == 'RECRUTEUR' %}
+                <a href="{% url 'dashboard:recruteur_acceuil' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'recruteur_acceuil' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                    </svg>
+                    <span>Tableau de bord</span>
+                </a>
+                
+                <a href="{% url 'dashboard:recruteur_offres' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'recruteur_offres' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Offres</span>
+                </a>
+
+                <a href="{% url 'dashboard:recruteur_candidatures' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'recruteur_candidatures' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Candidatures</span>
+                </a>
+
+                <a href="{% url 'dashboard:recruteur_profil' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'recruteur_profil' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Profil</span>
+                </a>
+            {% elif user_role == 'CANDIDAT' %}
+                <a href="{% url 'dashboard:candidat_acceuil' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'candidat_acceuil' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+                    </svg>
+                    <span>Tableau de bord</span>
+                </a>
+                <a href="{% url 'dashboard:candidat_offres' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'candidat_offres' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Offres</span>
+                </a>
+                <a href="{% url 'dashboard:candidat_candidatures' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'candidat_candidatures' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Mes candidatures</span>
+                </a>
+                
+                <a href="{% url 'dashboard:candidat_kyc' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'candidat_kyc' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Vérification KYC</span>
+                </a>
+                <a href="{% url 'dashboard:candidat_profil' %}" class="flex items-center gap-3 px-3 py-2 rounded {% if request.resolver_match.url_name == 'candidat_profil' %}bg-[#F97316] hover:bg-[#EA580C]{% else %}hover:bg-white/10{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Profil</span>
+                </a>
+                {% endif %}
+                </nav>
+
+                 <!-- Déconnexion -->
+                <div class="mt-auto pt-4 border-t border-white/20">
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="flex items-center gap-3 w-full px-3 py-2 text-sm text-[#F97316] hover:text-[#EA580C] rounded">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M3 4.5A1.5 1.5 0 014.5 3h7A1.5 1.5 0 0113 4.5v2a.75.75 0 01-1.5 0v-2a.25.25 0 00-.25-.25h-7a.25.25 0 00-.25.25v11a.25.25 0 00.25.25h7a.25.25 0 00.25-.25v-2a.75.75 0 011.5 0v2A1.5 1.5 0 0111.5 17h-7A1.5 1.5 0 013 15.5v-11z" clip-rule="evenodd" />
+                                <path fill-rule="evenodd" d="M16.28 9.22a.75.75 0 010 1.06l-3 3a.75.75 0 11-1.06-1.06l1.72-1.72H9a.75.75 0 010-1.5h4.94l-1.72-1.72a.75.75 0 111.06-1.06l3 3z" clip-rule="evenodd" />
+                            </svg>
+                            <span >Déconnexion</span>
+                        </button>
+                    </form>
+                </div>
+            </aside>

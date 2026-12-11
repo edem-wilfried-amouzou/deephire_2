@@ -1,0 +1,85 @@
+<!-- Modale pour ajouter une expérience -->
+<dialog id="modal-ajouter-experience" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Ajouter une expérience</h3>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}" id="form-ajouter-experience">
+            {% csrf_token %}
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Poste</label><br>
+                <input type="text" name="experience_poste" class="input w-full input-bordered" required />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Entreprise</label><br>
+                <input type="text" name="experience_entreprise" class="input w-full input-bordered" required />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Début</label><br>
+                <input type="text" name="experience_debut" class="input w-full input-bordered" placeholder="Ex: Janvier 2020" />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Fin</label><br>
+                <input type="text" name="experience_fin" class="input w-full input-bordered" placeholder="Ex: Présent" />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Description</label><br>
+                <textarea name="experience_description" class=" w-full textarea textarea-bordered"></textarea>
+            </div>
+            <div class="modal-action mt-2">
+                <button type="button" class="btn" onclick="closeModal('modal-ajouter-experience')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<!-- Modales pour modifier/supprimer une expérience -->
+{% for exp in profil_candidat.experiences %}
+<dialog id="modal-modifier-experience-{{ forloop.counter0 }}" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Modifier l'expérience</h3>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}">
+            {% csrf_token %}
+            <input type="hidden" name="experience_index" value="{{ forloop.counter0 }}" />
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Poste</label><br>
+                <input type="text" name="experience_poste" value="{{ exp.poste }}" class="input w-full input-bordered" required />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Entreprise</label><br>
+                <input type="text" name="experience_entreprise" value="{{ exp.entreprise }}" class="input w-full input-bordered" required />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Début</label><br>
+                <input type="text" name="experience_debut" value="{{ exp.debut }}" class="input w-full input-bordered" />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Fin</label><br>
+                <input type="text" name="experience_fin" value="{{ exp.fin }}" class="input w-full input-bordered" />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Description</label><br>
+                <textarea name="experience_description" class="textarea w-full textarea-bordered">{{ exp.description }}</textarea>
+            </div>
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-modifier-experience-{{ forloop.counter0 }}')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<dialog id="modal-supprimer-experience-{{ forloop.counter0 }}" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Supprimer l'expérience</h3>
+        <p>Êtes-vous sûr de vouloir supprimer cette expérience ?</p>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}">
+            {% csrf_token %}
+            <input type="hidden" name="experience_supprimer_index" value="{{ forloop.counter0 }}" />
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-supprimer-experience-{{ forloop.counter0 }}')">Annuler</button>
+                <button type="submit" class="btn btn-error">Supprimer</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+{% endfor %}

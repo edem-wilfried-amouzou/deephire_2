@@ -1,0 +1,85 @@
+<!-- Modale pour ajouter une formation -->
+<dialog id="modal-ajouter-formation" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Ajouter une formation</h3>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}" id="form-ajouter-formation">
+            {% csrf_token %}
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Diplôme</label><br>
+                <input type="text" name="formation_poste" class="input w-full input-bordered" required />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Établissement</label><br>
+                <input type="text" name="formation_etablissement" class="input w-full input-bordered" required />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Début</label><br>
+                <input type="text" name="formation_debut" class="input w-full input-bordered" placeholder="Ex: 2018" />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Fin</label><br>
+                <input type="text" name="formation_fin" class="input w-full input-bordered" placeholder="Ex: 2022" />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Description</label><br>
+                <textarea name="formation_description" class="textarea w-full textarea-bordered"></textarea>
+            </div>
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-ajouter-formation')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<!-- Modales pour modifier/supprimer une formation -->
+{% for f in profil_candidat.formations %}
+<dialog id="modal-modifier-formation-{{ forloop.counter0 }}" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Modifier la formation</h3>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}">
+            {% csrf_token %}
+            <input type="hidden" name="formation_index" value="{{ forloop.counter0 }}" />
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Diplôme</label><br>
+                <input type="text" name="formation_poste" value="{{ f.poste }}" class="input w-full input-bordered" required />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Établissement</label><br>
+                <input type="text" name="formation_etablissement" value="{{ f.etablissement }}" class="input w-full input-bordered" required />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Début</label><br>
+                <input type="text" name="formation_debut" value="{{ f.debut }}" class="input w-full input-bordered" />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Fin</label><br>
+                <input type="text" name="formation_fin" value="{{ f.fin }}" class="input w-full input-bordered" />
+            </div>
+            <div class="form-control">
+                <label class="label mb-2 mt-2">Description</label><br>
+                <textarea name="formation_description" class="textarea w-full textarea-bordered">{{ f.description }}</textarea>
+            </div>
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-modifier-formation-{{ forloop.counter0 }}')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<dialog id="modal-supprimer-formation-{{ forloop.counter0 }}" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg">Supprimer la formation</h3>
+        <p>Êtes-vous sûr de vouloir supprimer cette formation ?</p>
+        <form method="post" action="{% url 'dashboard:candidat_profil' %}">
+            {% csrf_token %}
+            <input type="hidden" name="formation_supprimer_index" value="{{ forloop.counter0 }}" />
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="closeModal('modal-supprimer-formation-{{ forloop.counter0 }}')">Annuler</button>
+                <button type="submit" class="btn btn-error">Supprimer</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+{% endfor %}
