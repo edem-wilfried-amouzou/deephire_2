@@ -1,0 +1,18 @@
+# User data and generated outputs
+/media/
+/staticfiles/
+/docs/build/
+
+# Locally installed Tailwind CLI binary
+/static/css/tailwindcss
+
+# Model weight files; keep configs and tokenizer assets in Git
+/jobbert_matching/model.safetensors
+/ner_cv/model.safetensors
+/ner_cv/pytorch_model.bin
+/ner_cv/tf_model.h5
+/vectorizer_profil/model.safetensors
+/vectorizer_profil/pytorch_model.bin
+/vectorizer_profil/tf_model.h5
+/vectorizer_profil/onnx/model*.onnx
+/vectorizer_profil/openvino/openvino_model*.bin
